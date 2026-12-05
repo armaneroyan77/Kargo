@@ -1,6 +1,7 @@
 import { Link, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
-import { LangSwitcher, useI18n } from './i18n.jsx';
+import { useI18n } from './i18n.jsx';
+import LangSwitcher from './components/LangSwitcher.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';

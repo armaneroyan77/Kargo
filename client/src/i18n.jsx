@@ -1,9 +1,9 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
 export const LANGS = {
-  hy: { label: 'Հայերեն', locale: 'hy-AM' },
-  en: { label: 'English', locale: 'en-US' },
-  ru: { label: 'Русский', locale: 'ru-RU' },
+  hy: { label: 'Հայերեն', short: 'ՀԱՅ', locale: 'hy-AM' },
+  en: { label: 'English', short: 'EN', locale: 'en-US' },
+  ru: { label: 'Русский', short: 'РУ', locale: 'ru-RU' },
 };
 
 const DEFAULT_LANG = 'hy';
@@ -566,20 +566,4 @@ export const useI18n = () => useContext(I18nContext);
 export function Rich({ text }) {
   const parts = text.split(/<b>(.*?)<\/b>/);
   return parts.map((p, i) => (i % 2 ? <strong key={i}>{p}</strong> : p));
-}
-
-export function LangSwitcher() {
-  const { lang, setLang, t } = useI18n();
-  return (
-    <select
-      className="lang-select"
-      aria-label={t('nav.language')}
-      value={lang}
-      onChange={(e) => setLang(e.target.value)}
-    >
-      {Object.entries(LANGS).map(([k, v]) => (
-        <option key={k} value={k}>{v.label}</option>
-      ))}
-    </select>
-  );
 }
