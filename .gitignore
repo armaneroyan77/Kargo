@@ -1,0 +1,10 @@
+node_modules/
+client/node_modules/
+client/dist/
+.DS_Store
+
+# secrets
+.env
+.env.*
+!.env.example
+*credentials*.env

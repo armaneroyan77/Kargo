@@ -1,0 +1,39 @@
+import { Link } from 'react-router-dom';
+import { CATEGORIES, CATEGORY_ICONS, TYPES, formatPrice, formatDate } from '../api.js';
+
+export default function ListingCard({ listing, index = 0 }) {
+  return (
+    <Link to={`/listings/${listing._id}`} className="card" style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}>
+      <div className="card-top">
+        <span className="cat">
+          <span className="cat-icon">{CATEGORY_ICONS[listing.category]}</span>
+          {CATEGORIES[listing.category]}
+        </span>
+        <span className={`badge badge-${listing.type}`}>{TYPES[listing.type]}</span>
+      </div>
+      <h3>{listing.title}</h3>
+      {listing.description && <p className="card-desc">{listing.description}</p>}
+      <div className="card-bottom">
+        <span className="card-price">{formatPrice(listing.price)}</span>
+        <span className="card-meta">
+          {listing.city && <span>📍 {listing.city}</span>}
+          <span>{formatDate(listing.createdAt)}</span>
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+export function CardSkeleton() {
+  return (
+    <div className="card skeleton">
+      <div className="card-top">
+        <div className="sk" style={{ width: 140, height: 38, borderRadius: 12 }} />
+        <div className="sk" style={{ width: 80, height: 24, borderRadius: 999 }} />
+      </div>
+      <div className="sk" style={{ width: '80%', height: 20 }} />
+      <div className="sk" style={{ width: '100%', height: 14 }} />
+      <div className="sk" style={{ width: '60%', height: 14 }} />
+    </div>
+  );
+}
