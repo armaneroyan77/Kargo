@@ -67,10 +67,7 @@ export default function App() {
                 </div>
               </>
             ) : (
-              <>
-                <NavLink to="/login" className="nav-link">{t('nav.login')}</NavLink>
-                <NavLink to="/register" className="btn btn-primary">{t('nav.register')}</NavLink>
-              </>
+              <NavLink to="/login" className="btn btn-primary">{t('nav.login')}</NavLink>
             )}
           </nav>
         </div>

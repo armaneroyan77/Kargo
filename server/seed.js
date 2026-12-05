@@ -29,11 +29,12 @@ const listings = [
 
 (async () => {
   await mongoose.connect(process.env.MONGODB_URI);
-  let user = await User.findOne({ email: DEMO.email });
+  // հին demo email-ը (մինչև Kargo անվանափոխումը) փոխում ենք նորով, որ կրկնօրինակ չստեղծվի
+  let user = await User.findOne({ email: { $in: [DEMO.email, 'demo@gortska.am'] } });
   if (!user) {
     user = await User.create({ name: DEMO.name, email: DEMO.email, passwordHash: await bcrypt.hash(DEMO.password, 10) });
   }
-  const { password, email, ...profile } = DEMO;
+  const { password, ...profile } = DEMO;
   Object.assign(user, profile);
   await user.save();
   await Listing.deleteMany({ owner: user._id });
