@@ -1,15 +1,7 @@
-export const CATEGORIES = {
-  labor: 'Բանվորական աշխատանք',
-  pets: 'Կենդանիների խնամք',
-  driver: 'Վարորդ',
-  moving: 'Բեռնափոխադրում',
-  other: 'Այլ',
-};
+import { getLang, translate } from './i18n.jsx';
 
-export const TYPES = {
-  need: 'Պետք է',
-  offer: 'Առաջարկում եմ',
-};
+export const CATEGORY_KEYS = ['labor', 'pets', 'driver', 'moving', 'other'];
+export const TYPE_KEYS = ['need', 'offer'];
 
 export async function api(path, { method = 'GET', body } = {}) {
   const token = localStorage.getItem('token');
@@ -17,20 +9,19 @@ export async function api(path, { method = 'GET', body } = {}) {
     method,
     headers: {
       'Content-Type': 'application/json',
+      'Accept-Language': getLang(),
       ...(token ? { Authorization: 'Bearer ' + token } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Ինչ-որ բան սխալ գնաց');
+  if (!res.ok) {
+    const err = new Error(data.error || translate(getLang(), 'error.generic'));
+    err.status = res.status;
+    throw err;
+  }
   return data;
 }
-
-export const formatPrice = (p) =>
-  p == null ? 'Պայմանագրային' : new Intl.NumberFormat('hy-AM').format(p) + ' ֏';
-
-export const formatDate = (d) =>
-  new Date(d).toLocaleDateString('hy-AM', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export const CATEGORY_ICONS = {
   labor: '🔨',

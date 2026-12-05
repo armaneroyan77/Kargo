@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import ListingCard, { CardSkeleton } from '../components/ListingCard.jsx';
+import { useI18n } from '../i18n.jsx';
 
 export default function MyListings() {
+  const { t } = useI18n();
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
 
@@ -17,10 +19,10 @@ export default function MyListings() {
     <>
       <div className="page-head">
         <div>
-          <h1>Իմ հայտարարությունները</h1>
-          {items && <span className="muted">{items.length} հայտարարություն</span>}
+          <h1>{t('my.title')}</h1>
+          {items && <span className="muted">{t('my.count', { n: items.length })}</span>}
         </div>
-        <Link to="/new" className="btn btn-primary">+ Նոր հայտարարություն</Link>
+        <Link to="/new" className="btn btn-primary">{t('my.new')}</Link>
       </div>
 
       {!items ? (
@@ -30,9 +32,9 @@ export default function MyListings() {
       ) : items.length === 0 ? (
         <div className="empty">
           <span className="big">📭</span>
-          <strong>Դեռ հայտարարություն չունեք</strong>
-          <p>Տեղադրեք առաջինը՝ դա ընդամենը մեկ րոպե է</p>
-          <Link to="/new" className="btn btn-primary">Ավելացնել առաջինը</Link>
+          <strong>{t('my.emptyTitle')}</strong>
+          <p>{t('my.emptyText')}</p>
+          <Link to="/new" className="btn btn-primary">{t('my.addFirst')}</Link>
         </div>
       ) : (
         <div className="grid">

@@ -5,7 +5,16 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const { User, Listing } = require('./models');
 
-const DEMO = { name: 'Demo Օգտատեր', email: 'demo@gortska.am', password: 'demo123' };
+const DEMO = {
+  name: 'Demo Օգտատեր',
+  email: 'demo@kargo.am',
+  password: 'demo123',
+  phone: '+374 91 000000',
+  city: 'Երևան',
+  bio: 'Demo հաշիվ՝ Kargo-ն փորձարկելու համար։',
+  skills: ['moving', 'driver'],
+  contactMethods: ['whatsapp', 'viber'],
+};
 
 const listings = [
   { type: 'need', category: 'moving', title: 'Պետք է բեռնատար և 2 բեռնակիր տեղափոխության համար', description: 'Արաբկիրից Աջափնյակ, 2 սենյականոց բնակարանի իրեր։ Շաբաթ առավոտյան։', price: 25000, city: 'Երևան', phone: '+374 91 000001' },
@@ -22,12 +31,11 @@ const listings = [
   await mongoose.connect(process.env.MONGODB_URI);
   let user = await User.findOne({ email: DEMO.email });
   if (!user) {
-    user = await User.create({
-      name: DEMO.name,
-      email: DEMO.email,
-      passwordHash: await bcrypt.hash(DEMO.password, 10),
-    });
+    user = await User.create({ name: DEMO.name, email: DEMO.email, passwordHash: await bcrypt.hash(DEMO.password, 10) });
   }
+  const { password, email, ...profile } = DEMO;
+  Object.assign(user, profile);
+  await user.save();
   await Listing.deleteMany({ owner: user._id });
   await Listing.insertMany(listings.map((l) => ({ ...l, owner: user._id, ownerName: user.name })));
   console.log(`Պատրաստ է։ Demo մուտք՝ ${DEMO.email} / ${DEMO.password}`);

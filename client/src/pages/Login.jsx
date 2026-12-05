@@ -3,10 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import AuthLayout from '../components/AuthLayout.jsx';
+import { useI18n } from '../i18n.jsx';
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const { t } = useI18n();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -26,12 +28,12 @@ export default function Login() {
   };
 
   return (
-    <AuthLayout title="Գտիր աշխատանք կամ օգնական" subtitle="Հազարավոր մարդիկ արդեն գտնում են իրար «Գործ կա»-ում։">
+    <AuthLayout title={t('login.sideTitle')} subtitle={t('login.sideSub')}>
     <form className="form" onSubmit={submit}>
       <div className="form-head">
         <div className="icon-badge">👋</div>
-        <h2>Բարի վերադարձ</h2>
-        <p>Մուտք գործեք ձեր հաշիվ</p>
+        <h2>{t('login.title')}</h2>
+        <p>{t('login.sub')}</p>
       </div>
       {error && <div className="alert" role="alert">{error}</div>}
       <label>
@@ -39,13 +41,14 @@ export default function Login() {
         <input type="email" autoComplete="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
       </label>
       <label>
-        Գաղտնաբառ
+        {t('login.password')}
         <input type="password" autoComplete="current-password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
       </label>
-      <button className="btn btn-primary btn-block" disabled={busy}>{busy ? '...' : 'Մուտք գործել'}</button>
-      <div className="demo-hint">Demo՝ <code>demo@gortska.am</code> / <code>demo123</code></div>
+      <Link to="/forgot-password" className="forgot-link">{t('login.forgot')}</Link>
+      <button className="btn btn-primary btn-block" disabled={busy}>{busy ? '...' : t('login.submit')}</button>
+      <div className="demo-hint">Demo: <code>demo@kargo.am</code> / <code>demo123</code></div>
       <p className="muted small form-foot">
-        Հաշիվ չունե՞ք։ <Link to="/register">Գրանցվել</Link>
+        {t('login.noAccount')} <Link to="/register">{t('login.register')}</Link>
       </p>
     </form>
     </AuthLayout>

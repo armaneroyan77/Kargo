@@ -1,20 +1,30 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { api, CATEGORIES, CATEGORY_ICONS, TYPES } from '../api.js';
+import { api, CATEGORY_ICONS, CATEGORY_KEYS, TYPE_KEYS } from '../api.js';
+import { useI18n } from '../i18n.jsx';
+import { useAuth } from '../auth.jsx';
 
 const EMPTY = { type: 'need', category: 'labor', title: '', description: '', price: '', city: '', phone: '' };
 
 const TYPE_INFO = {
-  need: { emoji: '🙋', sub: 'Ինձ օգնություն է պետք' },
-  offer: { emoji: '💪', sub: 'Առաջարկում եմ ծառայություն' },
+  need: { emoji: '🙋', sub: 'form.needSub' },
+  offer: { emoji: '💪', sub: 'form.offerSub' },
 };
 
 export default function ListingForm() {
   const { id } = useParams(); // եթե կա id՝ խմբագրում ենք, եթե ոչ՝ նորն ենք ստեղծում
   const navigate = useNavigate();
+  const { t } = useI18n();
+  const { user } = useAuth();
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  // նոր հայտարարության մեջ հեռախոսն ու քաղաքը վերցնում ենք պրոֆիլից
+  useEffect(() => {
+    if (id || !user) return;
+    setForm((f) => ({ ...f, phone: f.phone || user.phone || '', city: f.city || user.city || '' }));
+  }, [id, user?.phone, user?.city]);
 
   useEffect(() => {
     if (!id) return;
@@ -55,21 +65,21 @@ export default function ListingForm() {
     <form className="form" onSubmit={submit}>
       <div className="form-head">
         <div className="icon-badge">{id ? '✏️' : '📝'}</div>
-        <h2>{id ? 'Խմբագրել հայտարարությունը' : 'Նոր հայտարարություն'}</h2>
-        <p>Լրացրեք դաշտերը, և մարդիկ կկապվեն ձեզ հետ</p>
+        <h2>{id ? t('form.editTitle') : t('form.newTitle')}</h2>
+        <p>{t('form.sub')}</p>
       </div>
       {error && <div className="alert" role="alert">{error}</div>}
 
       <fieldset className="form-section" style={{ border: 0, margin: 0, padding: 0 }}>
-      <legend className="form-section-title" style={{ marginBottom: 14 }}><span className="step">1</span> Ի՞նչ եք ուզում</legend>
+      <legend className="form-section-title" style={{ marginBottom: 14 }}><span className="step">1</span> {t('form.step1')}</legend>
       <div className="radio-group">
-        {Object.entries(TYPES).map(([k, v]) => (
+        {TYPE_KEYS.map((k) => (
           <label key={k} className={form.type === k ? 'radio active' : 'radio'}>
             <input type="radio" name="type" value={k} checked={form.type === k} onChange={set('type')} />
             <span className="r-emoji">{TYPE_INFO[k].emoji}</span>
             <span>
-              <span className="r-title">{v}</span>
-              <span className="r-sub">{TYPE_INFO[k].sub}</span>
+              <span className="r-title">{t(`type.${k}`)}</span>
+              <span className="r-sub">{t(TYPE_INFO[k].sub)}</span>
             </span>
           </label>
         ))}
@@ -78,14 +88,14 @@ export default function ListingForm() {
       </fieldset>
 
       <fieldset className="form-section" style={{ border: 0, margin: 0, padding: '22px 0 0', borderTop: '1px solid var(--border)' }}>
-      <legend className="sr-only">Կատեգորիա</legend>
-      <p className="form-section-title"><span className="step">2</span> Կատեգորիա</p>
+      <legend className="sr-only">{t('form.step2')}</legend>
+      <p className="form-section-title"><span className="step">2</span> {t('form.step2')}</p>
       <div className="cat-picker">
-        {Object.entries(CATEGORIES).map(([k, v]) => (
+        {CATEGORY_KEYS.map((k) => (
           <label key={k} className={form.category === k ? 'cat-option active' : 'cat-option'}>
             <input type="radio" name="category" value={k} checked={form.category === k} onChange={set('category')} />
             <span className="emoji">{CATEGORY_ICONS[k]}</span>
-            {v}
+            {t(`cat.${k}`)}
           </label>
         ))}
       </div>
@@ -93,38 +103,38 @@ export default function ListingForm() {
       </fieldset>
 
       <div className="form-section">
-      <p className="form-section-title"><span className="step">3</span> Մանրամասներ</p>
+      <p className="form-section-title"><span className="step">3</span> {t('form.step3')}</p>
       <label>
-        Վերնագիր
+        {t('form.title')}
         <input required minLength={3} maxLength={120} value={form.title} onChange={set('title')}
-          placeholder={form.type === 'need' ? 'Օր.՝ Պետք է 2 բեռնակիր' : 'Օր.՝ Սթափ վարորդ գիշերային ժամերին'} />
+          placeholder={form.type === 'need' ? t('form.titleNeedPh') : t('form.titleOfferPh')} />
       </label>
       <label>
-        Նկարագրություն
+        {t('form.description')}
         <textarea rows={5} maxLength={2000} value={form.description} onChange={set('description')}
-          placeholder="Մանրամասներ՝ երբ, որտեղ, ինչ պայմաններով..." />
+          placeholder={t('form.descriptionPh')} />
       </label>
       </div>
 
       <div className="form-section">
-      <p className="form-section-title"><span className="step">4</span> Գին և կոնտակտ</p>
+      <p className="form-section-title"><span className="step">4</span> {t('form.step4')}</p>
       <div className="row three">
         <label>
-          Գին (֏) <span className="hint">դատարկ՝ պայմանագրային</span>
-          <input type="number" min={0} value={form.price} onChange={set('price')} placeholder="Պայմանագրային" />
+          {t('form.price')} <span className="hint">{t('form.priceHint')}</span>
+          <input type="number" min={0} value={form.price} onChange={set('price')} placeholder={t('price.negotiable')} />
         </label>
         <label>
-          Քաղաք / թաղամաս
-          <input value={form.city} onChange={set('city')} placeholder="Երևան" />
+          {t('form.city')}
+          <input value={form.city} onChange={set('city')} placeholder={t('form.cityPh')} />
         </label>
         <label>
-          Հեռախոս
+          {t('form.phone')}
           <input required type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="+374 XX XXXXXX" />
         </label>
       </div>
       </div>
 
-      <button className="btn btn-primary btn-block" disabled={busy}>{busy ? '...' : id ? 'Պահպանել' : 'Հրապարակել 🚀'}</button>
+      <button className="btn btn-primary btn-block" disabled={busy}>{busy ? '...' : id ? t('form.save') : t('form.publish')}</button>
     </form>
   );
 }

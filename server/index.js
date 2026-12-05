@@ -1,36 +1,92 @@
 require('dotenv').config();
 const path = require('path');
+const crypto = require('crypto');
 const express = require('express');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { User, Listing, Comment, CATEGORIES, TYPES } = require('./models');
+const { User, Listing, Comment, CATEGORIES, TYPES, CONTACT_METHODS } = require('./models');
+const { sendMail } = require('./mailer');
+const { i18n } = require('./messages');
 
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
+// հղումը, որը դրվում է գաղտնաբառի վերականգնման նամակում
+const APP_URL = (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '');
 
 const app = express();
-app.use(express.json());
+app.use(i18n);
+app.use(express.json({ limit: '1mb' })); // avatar-ի համար
 
 // ---------- օգնական ֆունկցիաներ ----------
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const signToken = (user) =>
   jwt.sign({ id: user._id.toString(), name: user.name }, JWT_SECRET, { expiresIn: '7d' });
-const publicUser = (user) => ({ id: user._id.toString(), name: user.name, email: user.email });
+// Օգտատիրոջ սեփական տվյալները (ներառյալ email և հեռախոս)
+const publicUser = (user) => ({
+  id: user._id.toString(),
+  name: user.name,
+  email: user.email,
+  phone: user.phone || '',
+  city: user.city || '',
+  avatar: user.avatar || '',
+  bio: user.bio || '',
+  skills: user.skills || [],
+  contactMethods: user.contactMethods || [],
+  createdAt: user.createdAt,
+});
+// Ուրիշներին երևացող պրոֆիլ (առանց email-ի և հեռախոսի)
+const profileView = (user) => ({
+  id: user._id.toString(),
+  name: user.name,
+  city: user.city || '',
+  avatar: user.avatar || '',
+  bio: user.bio || '',
+  skills: user.skills || [],
+  contactMethods: user.contactMethods || [],
+  createdAt: user.createdAt,
+});
+const PHONE_RE = /^\+?[\d\s()-]{6,20}$/;
+const AVATAR_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const MAX_AVATAR_LENGTH = 300 * 1024;
+const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
+
+// Պրոֆիլի դաշտերի ստուգում։ Սխալի դեպքում վերադարձնում է թարգմանության բանալին
+function validateProfile(body) {
+  const data = {
+    name: (body.name || '').trim(),
+    phone: (body.phone || '').trim(),
+    city: (body.city || '').trim(),
+    bio: (body.bio || '').trim().slice(0, 500),
+    skills: [...new Set([].concat(body.skills || []))].filter((s) => CATEGORIES.includes(s)),
+    contactMethods: [...new Set([].concat(body.contactMethods || []))].filter((m) => CONTACT_METHODS.includes(m)),
+  };
+  if (!data.name) return { error: 'nameRequired' };
+  if (!data.phone) return { error: 'phoneRequired' };
+  if (!PHONE_RE.test(data.phone)) return { error: 'invalidPhone' };
+  if (!data.city) return { error: 'cityRequired' };
+  if (body.avatar !== undefined) {
+    const avatar = body.avatar || '';
+    if (avatar && (avatar.length > MAX_AVATAR_LENGTH || !AVATAR_RE.test(avatar))) return { error: 'invalidAvatar' };
+    data.avatar = avatar;
+  }
+  return { data };
+}
 
 function auth(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
-  if (!token) return res.status(401).json({ error: 'Խնդրում ենք մուտք գործել' });
+  if (!token) return res.status(401).json({ error: req.t('loginRequired') });
   try {
     req.user = jwt.verify(token, JWT_SECRET);
     next();
   } catch {
-    res.status(401).json({ error: 'Սեսիան ավարտվել է, մուտք գործեք նորից' });
+    res.status(401).json({ error: req.t('sessionExpired') });
   }
 }
 
+// սխալի դեպքում վերադարձնում է թարգմանության բանալին
 function validateListing(body) {
   const data = {
     type: body.type,
@@ -41,12 +97,12 @@ function validateListing(body) {
     phone: (body.phone || '').trim(),
     price: body.price === '' || body.price == null ? undefined : Number(body.price),
   };
-  if (!TYPES.includes(data.type)) return { error: 'Ընտրեք հայտարարության տեսակը' };
-  if (!CATEGORIES.includes(data.category)) return { error: 'Ընտրեք կատեգորիան' };
-  if (data.title.length < 3) return { error: 'Վերնագիրը պետք է լինի առնվազն 3 նիշ' };
-  if (!data.phone) return { error: 'Նշեք հեռախոսահամարը' };
+  if (!TYPES.includes(data.type)) return { error: 'chooseType' };
+  if (!CATEGORIES.includes(data.category)) return { error: 'chooseCategory' };
+  if (data.title.length < 3) return { error: 'titleTooShort' };
+  if (!data.phone) return { error: 'phoneRequired' };
   if (data.price !== undefined && (Number.isNaN(data.price) || data.price < 0))
-    return { error: 'Գինը սխալ է' };
+    return { error: 'invalidPrice' };
   return { data };
 }
 
@@ -54,14 +110,15 @@ function validateListing(body) {
 app.post(
   '/api/register',
   wrap(async (req, res) => {
-    const name = (req.body.name || '').trim();
     const email = (req.body.email || '').trim().toLowerCase();
     const password = req.body.password || '';
-    if (!name || !email || password.length < 6)
-      return res.status(400).json({ error: 'Լրացրեք բոլոր դաշտերը (գաղտնաբառը՝ առնվազն 6 նիշ)' });
+    if (!req.body.name || !email || password.length < 6)
+      return res.status(400).json({ error: req.t('fillAllFields') });
+    const { data, error } = validateProfile({ name: req.body.name, phone: req.body.phone, city: req.body.city });
+    if (error) return res.status(400).json({ error: req.t(error) });
     if (await User.findOne({ email }))
-      return res.status(409).json({ error: 'Այս email-ով օգտատեր արդեն կա' });
-    const user = await User.create({ name, email, passwordHash: await bcrypt.hash(password, 10) });
+      return res.status(409).json({ error: req.t('emailTaken') });
+    const user = await User.create({ ...data, email, passwordHash: await bcrypt.hash(password, 10) });
     res.status(201).json({ token: signToken(user), user: publicUser(user) });
   })
 );
@@ -72,8 +129,94 @@ app.post(
     const email = (req.body.email || '').trim().toLowerCase();
     const user = await User.findOne({ email });
     if (!user || !(await bcrypt.compare(req.body.password || '', user.passwordHash)))
-      return res.status(401).json({ error: 'Սխալ email կամ գաղտնաբառ' });
+      return res.status(401).json({ error: req.t('wrongCredentials') });
     res.json({ token: signToken(user), user: publicUser(user) });
+  })
+);
+
+// ---------- Գաղտնաբառի վերականգնում ----------
+app.post(
+  '/api/forgot-password',
+  wrap(async (req, res) => {
+    const email = (req.body.email || '').trim().toLowerCase();
+    const user = email && (await User.findOne({ email }));
+    // պատասխանը միշտ նույնն է, որ չբացահայտենք՝ email-ը գրանցված է, թե ոչ
+    if (user) {
+      const token = crypto.randomBytes(32).toString('hex');
+      user.resetTokenHash = hashToken(token);
+      user.resetTokenExpires = new Date(Date.now() + 60 * 60 * 1000);
+      await user.save();
+      const link = `${APP_URL}/reset-password?token=${token}`;
+      await sendMail({
+        to: user.email,
+        subject: req.t('resetEmailSubject'),
+        text: req.t('resetEmailText', { name: user.name, link }),
+      });
+    }
+    res.json({ ok: true });
+  })
+);
+
+app.post(
+  '/api/reset-password',
+  wrap(async (req, res) => {
+    const token = String(req.body.token || '');
+    const password = req.body.password || '';
+    if (password.length < 6) return res.status(400).json({ error: req.t('passwordTooShort') });
+    const user = token
+      ? await User.findOne({ resetTokenHash: hashToken(token), resetTokenExpires: { $gt: new Date() } })
+      : null;
+    if (!user) return res.status(400).json({ error: req.t('resetInvalid') });
+    user.passwordHash = await bcrypt.hash(password, 10);
+    user.resetTokenHash = undefined;
+    user.resetTokenExpires = undefined;
+    await user.save();
+    res.json({ token: signToken(user), user: publicUser(user) });
+  })
+);
+
+// ---------- Պրոֆիլ ----------
+app.get(
+  '/api/me',
+  auth,
+  wrap(async (req, res) => {
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(401).json({ error: req.t('sessionExpired') });
+    res.json(publicUser(user));
+  })
+);
+
+app.put(
+  '/api/me',
+  auth,
+  wrap(async (req, res) => {
+    const user = await User.findById(req.user.id);
+    if (!user) return res.status(401).json({ error: req.t('sessionExpired') });
+    const { data, error } = validateProfile(req.body);
+    if (error) return res.status(400).json({ error: req.t(error) });
+    const nameChanged = data.name !== user.name;
+    Object.assign(user, data);
+    if (data.avatar === '') user.avatar = undefined;
+    await user.save();
+    // անունը պահված է նաև հայտարարությունների և մեկնաբանությունների մեջ
+    if (nameChanged) {
+      await Listing.updateMany({ owner: user._id }, { ownerName: user.name });
+      await Comment.updateMany({ author: user._id }, { authorName: user.name });
+    }
+    // token-ում անունն էլ կա, ուստի տալիս ենք նորը
+    res.json({ token: signToken(user), user: publicUser(user) });
+  })
+);
+
+app.get(
+  '/api/users/:id',
+  wrap(async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id))
+      return res.status(404).json({ error: req.t('userNotFound') });
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ error: req.t('userNotFound') });
+    const listings = await Listing.find({ owner: user._id }).sort({ createdAt: -1 }).limit(100);
+    res.json({ user: profileView(user), listings });
   })
 );
 
@@ -107,11 +250,18 @@ app.get(
   '/api/listings/:id',
   wrap(async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id))
-      return res.status(404).json({ error: 'Հայտարարությունը չի գտնվել' });
+      return res.status(404).json({ error: req.t('listingNotFound') });
     const listing = await Listing.findById(req.params.id);
-    if (!listing) return res.status(404).json({ error: 'Հայտարարությունը չի գտնվել' });
-    const comments = await Comment.find({ listing: listing._id }).sort({ createdAt: 1 });
-    res.json({ listing, comments });
+    if (!listing) return res.status(404).json({ error: req.t('listingNotFound') });
+    const [comments, owner] = await Promise.all([
+      Comment.find({ listing: listing._id }).sort({ createdAt: 1 }),
+      User.findById(listing.owner).select('avatar contactMethods'),
+    ]);
+    res.json({
+      listing,
+      comments,
+      owner: { avatar: owner?.avatar || '', contactMethods: owner?.contactMethods || [] },
+    });
   })
 );
 
@@ -120,7 +270,7 @@ app.post(
   auth,
   wrap(async (req, res) => {
     const { data, error } = validateListing(req.body);
-    if (error) return res.status(400).json({ error });
+    if (error) return res.status(400).json({ error: req.t(error) });
     const listing = await Listing.create({ ...data, owner: req.user.id, ownerName: req.user.name });
     res.status(201).json(listing);
   })
@@ -128,16 +278,16 @@ app.post(
 
 async function findOwned(req, res) {
   if (!mongoose.isValidObjectId(req.params.id)) {
-    res.status(404).json({ error: 'Հայտարարությունը չի գտնվել' });
+    res.status(404).json({ error: req.t('listingNotFound') });
     return null;
   }
   const listing = await Listing.findById(req.params.id);
   if (!listing) {
-    res.status(404).json({ error: 'Հայտարարությունը չի գտնվել' });
+    res.status(404).json({ error: req.t('listingNotFound') });
     return null;
   }
   if (listing.owner.toString() !== req.user.id) {
-    res.status(403).json({ error: 'Դուք կարող եք փոփոխել միայն ձեր հայտարարությունները' });
+    res.status(403).json({ error: req.t('notYourListing') });
     return null;
   }
   return listing;
@@ -150,7 +300,7 @@ app.put(
     const listing = await findOwned(req, res);
     if (!listing) return;
     const { data, error } = validateListing(req.body);
-    if (error) return res.status(400).json({ error });
+    if (error) return res.status(400).json({ error: req.t(error) });
     Object.assign(listing, data);
     if (data.price === undefined) listing.price = undefined;
     await listing.save();
@@ -176,9 +326,9 @@ app.post(
   auth,
   wrap(async (req, res) => {
     const body = (req.body.body || '').trim();
-    if (!body) return res.status(400).json({ error: 'Մեկնաբանությունը դատարկ է' });
+    if (!body) return res.status(400).json({ error: req.t('emptyComment') });
     if (!mongoose.isValidObjectId(req.params.id) || !(await Listing.exists({ _id: req.params.id })))
-      return res.status(404).json({ error: 'Հայտարարությունը չի գտնվել' });
+      return res.status(404).json({ error: req.t('listingNotFound') });
     const comment = await Comment.create({
       listing: req.params.id,
       author: req.user.id,
@@ -193,11 +343,11 @@ app.delete(
   '/api/comments/:id',
   auth,
   wrap(async (req, res) => {
-    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Չի գտնվել' });
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: req.t('notFound') });
     const comment = await Comment.findById(req.params.id);
-    if (!comment) return res.status(404).json({ error: 'Չի գտնվել' });
+    if (!comment) return res.status(404).json({ error: req.t('notFound') });
     if (comment.author.toString() !== req.user.id)
-      return res.status(403).json({ error: 'Կարող եք ջնջել միայն ձեր մեկնաբանությունները' });
+      return res.status(403).json({ error: req.t('notYourComment') });
     await comment.deleteOne();
     res.json({ ok: true });
   })
@@ -212,8 +362,9 @@ app.get(/^\/(?!api).*/, (req, res) => res.sendFile(path.join(distPath, 'index.ht
 
 // ---------- սխալների մշակում ----------
 app.use((err, req, res, next) => {
+  if (err.type === 'entity.too.large') return res.status(413).json({ error: req.t('invalidAvatar') });
   console.error(err);
-  res.status(500).json({ error: 'Սերվերի սխալ' });
+  res.status(500).json({ error: req.t('serverError') });
 });
 
 if (!process.env.MONGODB_URI) {

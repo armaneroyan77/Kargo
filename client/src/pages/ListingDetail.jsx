@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api, CATEGORIES, CATEGORY_ICONS, TYPES, formatDate, formatPrice, initials } from '../api.js';
+import { api, CATEGORY_ICONS, initials } from '../api.js';
+import Avatar from '../components/Avatar.jsx';
+import { CONTACT_ICONS, contactLink } from '../contact.js';
+import { useI18n } from '../i18n.jsx';
 import { useAuth } from '../auth.jsx';
 
 export default function ListingDetail() {
   const { id } = useParams();
   const { user } = useAuth();
+  const { t, formatDate, formatPrice } = useI18n();
   const navigate = useNavigate();
   const [listing, setListing] = useState(null);
+  const [owner, setOwner] = useState({ avatar: '', contactMethods: [] });
   const [comments, setComments] = useState([]);
   const [text, setText] = useState('');
   const [error, setError] = useState('');
@@ -16,18 +21,19 @@ export default function ListingDetail() {
     api(`/listings/${id}`)
       .then((d) => {
         setListing(d.listing);
+        if (d.owner) setOwner(d.owner);
         setComments(d.comments);
       })
       .catch((e) => setError(e.message));
   }, [id]);
 
   if (error && !listing) return <div className="alert" role="alert">{error}</div>;
-  if (!listing) return <p className="muted">Բեռնվում է...</p>;
+  if (!listing) return <p className="muted">{t('detail.loading')}</p>;
 
   const isOwner = user && user.id === listing.owner;
 
   const remove = async () => {
-    if (!confirm('Ջնջե՞լ հայտարարությունը')) return;
+    if (!confirm(t('detail.confirmDelete'))) return;
     try {
       await api(`/listings/${id}`, { method: 'DELETE' });
       navigate('/my');
@@ -58,7 +64,7 @@ export default function ListingDetail() {
 
   return (
     <>
-      <Link to="/" className="back">← Բոլոր հայտարարությունները</Link>
+      <Link to="/" className="back">{t('detail.back')}</Link>
 
       <div className="detail">
         <div>
@@ -66,16 +72,16 @@ export default function ListingDetail() {
             <div className="card-top">
               <span className="cat">
                 <span className="cat-icon">{CATEGORY_ICONS[listing.category]}</span>
-                {CATEGORIES[listing.category]}
+                {t(`cat.${listing.category}`)}
               </span>
-              <span className={`badge badge-${listing.type}`}>{TYPES[listing.type]}</span>
+              <span className={`badge badge-${listing.type}`}>{t(`type.${listing.type}`)}</span>
             </div>
             <h1>{listing.title}</h1>
             {listing.description && <p className="pre detail-desc">{listing.description}</p>}
             <div className="meta-list">
               {listing.city && <span className="meta">📍 {listing.city}</span>}
               <span className="meta">🗓 {formatDate(listing.createdAt)}</span>
-              <span className="meta">💬 {comments.length} մեկնաբանություն</span>
+              <span className="meta">💬 {t('detail.commentsCount', { n: comments.length })}</span>
             </div>
           </article>
 
@@ -83,9 +89,9 @@ export default function ListingDetail() {
 
           <section className="panel comments">
             <h3>
-              Մեկնաբանություններ <span className="count-pill">{comments.length}</span>
+              {t('detail.comments')} <span className="count-pill">{comments.length}</span>
             </h3>
-            {comments.length === 0 && <p className="no-comments">Դեռ մեկնաբանություններ չկան։ Եղեք առաջինը։</p>}
+            {comments.length === 0 && <p className="no-comments">{t('detail.noComments')}</p>}
             {comments.map((c) => (
               <div key={c._id} className="comment">
                 <span className="avatar">{initials(c.authorName)}</span>
@@ -94,7 +100,7 @@ export default function ListingDetail() {
                     <strong>{c.authorName}</strong>
                     <span className="muted small">{formatDate(c.createdAt)}</span>
                     {user && user.id === c.author && (
-                      <button className="link-btn small" onClick={() => deleteComment(c._id)}>Ջնջել</button>
+                      <button className="link-btn small" onClick={() => deleteComment(c._id)}>{t('detail.delete')}</button>
                     )}
                   </div>
                   <p className="pre">{c.body}</p>
@@ -104,37 +110,50 @@ export default function ListingDetail() {
 
             {user ? (
               <form onSubmit={addComment} className="comment-form">
-                <textarea aria-label="Մեկնաբանություն" rows={3} required value={text} onChange={(e) => setText(e.target.value)} placeholder="Գրեք մեկնաբանություն կամ հարց..." />
-                <button className="btn btn-primary">Ուղարկել ➤</button>
+                <textarea aria-label={t('detail.comment')} rows={3} required value={text} onChange={(e) => setText(e.target.value)} placeholder={t('detail.commentPlaceholder')} />
+                <button className="btn btn-primary">{t('detail.send')}</button>
               </form>
             ) : (
-              <p className="muted"><Link to="/login" style={{ color: 'var(--primary)', fontWeight: 600 }}>Մուտք գործեք</Link>, որ մեկնաբանեք։</p>
+              <p className="muted"><Link to="/login" style={{ color: 'var(--primary)', fontWeight: 600 }}>{t('detail.loginToComment')}</Link>{t('detail.loginToCommentRest')}</p>
             )}
           </section>
         </div>
 
         <aside className="aside">
           <div className="panel">
-            <div className="price-label">Գին</div>
+            <div className="price-label">{t('detail.price')}</div>
             <div className="price">{formatPrice(listing.price)}</div>
-            <a href={`tel:${listing.phone.replace(/\s/g, '')}`} className="btn btn-call" aria-label={`Զանգել ${listing.phone}`}>
-              📞 Զանգել
+            <a href={`tel:${listing.phone.replace(/\s/g, '')}`} className="btn btn-call" aria-label={`${t('detail.call')} ${listing.phone}`}>
+              📞 {t('detail.call')}
             </a>
             <p className="muted small" style={{ textAlign: 'center', margin: '10px 0 0' }}>{listing.phone}</p>
+            {owner.contactMethods.length > 0 && (
+              <div className="msg-buttons">
+                {owner.contactMethods.map((m) => {
+                  const href = contactLink(m, listing.phone);
+                  return href ? (
+                    <a key={m} href={href} target="_blank" rel="noopener noreferrer" className={`btn btn-msg msg-${m}`}>
+                      <span aria-hidden>{CONTACT_ICONS[m]}</span> {t(`contact.${m}`)}
+                    </a>
+                  ) : null;
+                })}
+              </div>
+            )}
 
-            <div className="owner">
-              <span className="avatar lg">{initials(listing.ownerName)}</span>
+            <Link to={`/users/${listing.owner}`} className="owner owner-link">
+              <Avatar name={listing.ownerName} src={owner.avatar} size="lg" />
               <div>
                 <strong>{listing.ownerName}</strong>
-                <span className="muted small">Հայտարարության հեղինակ</span>
+                <span className="muted small">{t('detail.author')}</span>
               </div>
-            </div>
+              <span className="owner-arrow" aria-hidden>›</span>
+            </Link>
           </div>
 
           {isOwner && (
             <div className="owner-actions">
-              <Link to={`/listings/${id}/edit`} className="btn">✏️ Խմբագրել</Link>
-              <button className="btn btn-danger" onClick={remove}>🗑 Ջնջել</button>
+              <Link to={`/listings/${id}/edit`} className="btn">✏️ {t('detail.edit')}</Link>
+              <button className="btn btn-danger" onClick={remove}>🗑 {t('detail.delete')}</button>
             </div>
           )}
         </aside>

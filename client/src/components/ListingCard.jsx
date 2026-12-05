@@ -1,15 +1,17 @@
 import { Link } from 'react-router-dom';
-import { CATEGORIES, CATEGORY_ICONS, TYPES, formatPrice, formatDate } from '../api.js';
+import { CATEGORY_ICONS } from '../api.js';
+import { useI18n } from '../i18n.jsx';
 
 export default function ListingCard({ listing, index = 0 }) {
+  const { t, formatPrice, formatDate } = useI18n();
   return (
     <Link to={`/listings/${listing._id}`} className="card" style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}>
       <div className="card-top">
         <span className="cat">
           <span className="cat-icon">{CATEGORY_ICONS[listing.category]}</span>
-          {CATEGORIES[listing.category]}
+          {t(`cat.${listing.category}`)}
         </span>
-        <span className={`badge badge-${listing.type}`}>{TYPES[listing.type]}</span>
+        <span className={`badge badge-${listing.type}`}>{t(`type.${listing.type}`)}</span>
       </div>
       <h3>{listing.title}</h3>
       {listing.description && <p className="card-desc">{listing.description}</p>}

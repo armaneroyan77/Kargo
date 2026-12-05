@@ -3,11 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import AuthLayout from '../components/AuthLayout.jsx';
+import { useI18n } from '../i18n.jsx';
 
 export default function Register() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const { t } = useI18n();
+  const [form, setForm] = useState({ name: '', email: '', phone: '', city: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -28,29 +30,39 @@ export default function Register() {
   };
 
   return (
-    <AuthLayout title="Միացեք «Գործ կա»-ին" subtitle="Գրանցվեք և սկսեք գտնել աշխատանք կամ օգնականներ ձեր քաղաքում։">
+    <AuthLayout title={t('register.sideTitle')} subtitle={t('register.sideSub')}>
     <form className="form" onSubmit={submit}>
       <div className="form-head">
         <div className="icon-badge">✨</div>
-        <h2>Ստեղծել հաշիվ</h2>
-        <p>Գրանցվեք և տեղադրեք ձեր առաջին հայտարարությունը</p>
+        <h2>{t('register.title')}</h2>
+        <p>{t('register.sub')}</p>
       </div>
       {error && <div className="alert" role="alert">{error}</div>}
       <label>
-        Անուն
+        {t('register.name')}
         <input required autoComplete="name" value={form.name} onChange={set('name')} />
       </label>
       <label>
         Email
         <input type="email" autoComplete="email" required value={form.email} onChange={set('email')} />
       </label>
+      <div className="row">
+        <label>
+          {t('register.phone')}
+          <input type="tel" autoComplete="tel" required value={form.phone} onChange={set('phone')} placeholder="+374 XX XXXXXX" />
+        </label>
+        <label>
+          {t('register.city')}
+          <input required autoComplete="address-level2" value={form.city} onChange={set('city')} placeholder={t('register.cityPh')} />
+        </label>
+      </div>
       <label>
-        Գաղտնաբառ (առնվազն 6 նիշ)
+        {t('register.password')}
         <input type="password" autoComplete="new-password" required minLength={6} value={form.password} onChange={set('password')} />
       </label>
-      <button className="btn btn-primary btn-block" disabled={busy}>{busy ? '...' : 'Գրանցվել'}</button>
+      <button className="btn btn-primary btn-block" disabled={busy}>{busy ? '...' : t('register.submit')}</button>
       <p className="muted small form-foot">
-        Արդեն ունե՞ք հաշիվ։ <Link to="/login">Մուտք</Link>
+        {t('register.haveAccount')} <Link to="/login">{t('register.login')}</Link>
       </p>
     </form>
     </AuthLayout>

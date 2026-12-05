@@ -2,12 +2,22 @@ const mongoose = require('mongoose');
 
 const CATEGORIES = ['labor', 'pets', 'driver', 'moving', 'other'];
 const TYPES = ['need', 'offer'];
+const CONTACT_METHODS = ['whatsapp', 'viber', 'telegram'];
 
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },
+    phone: { type: String, trim: true, maxlength: 30 },
+    city: { type: String, trim: true, maxlength: 80 },
+    avatar: { type: String }, // փոքրացված նկար՝ data URL (jpeg)
+    bio: { type: String, trim: true, maxlength: 500 },
+    skills: [{ type: String, enum: CATEGORIES }],
+    contactMethods: [{ type: String, enum: CONTACT_METHODS }],
+    // գաղտնաբառի վերականգնում. պահում ենք միայն token-ի hash-ը
+    resetTokenHash: { type: String, index: true },
+    resetTokenExpires: { type: Date },
   },
   { timestamps: true }
 );
@@ -40,6 +50,7 @@ const commentSchema = new mongoose.Schema(
 module.exports = {
   CATEGORIES,
   TYPES,
+  CONTACT_METHODS,
   User: mongoose.model('User', userSchema),
   Listing: mongoose.model('Listing', listingSchema),
   Comment: mongoose.model('Comment', commentSchema),

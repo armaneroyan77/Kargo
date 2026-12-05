@@ -1,4 +1,5 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { api } from './api.js';
 
 const AuthContext = createContext(null);
 
@@ -13,10 +14,14 @@ function readUser() {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(readUser);
 
+  const saveUser = (u) => {
+    localStorage.setItem('user', JSON.stringify(u));
+    setUser(u);
+  };
+
   const login = ({ token, user }) => {
     localStorage.setItem('token', token);
-    localStorage.setItem('user', JSON.stringify(user));
-    setUser(user);
+    saveUser(user);
   };
 
   const logout = () => {
@@ -25,7 +30,17 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
-  return <AuthContext.Provider value={{ user, login, logout }}>{children}</AuthContext.Provider>;
+  // բացելիս թարմացնում ենք պրոֆիլի տվյալները սերվերից
+  useEffect(() => {
+    if (!localStorage.getItem('token')) return;
+    api('/me')
+      .then(saveUser)
+      .catch((e) => {
+        if (e.status === 401) logout();
+      });
+  }, []);
+
+  return <AuthContext.Provider value={{ user, login, logout, saveUser }}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);
