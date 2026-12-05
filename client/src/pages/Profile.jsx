@@ -4,6 +4,7 @@ import { api, CATEGORY_ICONS, CATEGORY_KEYS } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { useI18n } from '../i18n.jsx';
 import Avatar from '../components/Avatar.jsx';
+import RegionSelect from '../components/RegionSelect.jsx';
 import { CONTACT_ICONS, CONTACT_METHODS } from '../contact.js';
 
 const AVATAR_SIZE = 256;
@@ -51,6 +52,7 @@ export default function Profile() {
           name: u.name,
           email: u.email,
           phone: u.phone,
+          region: u.region,
           city: u.city,
           bio: u.bio,
           avatar: u.avatar,
@@ -131,14 +133,18 @@ export default function Profile() {
             <input type="email" value={form.email} disabled />
           </label>
         </div>
-        <div className="row">
+        <div className="row three">
           <label>
             {t('register.phone')}
             <input required type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="+374 XX XXXXXX" />
           </label>
           <label>
-            {t('register.city')}
-            <input required value={form.city} onChange={set('city')} placeholder={t('register.cityPh')} />
+            {t('region.label')}
+            <RegionSelect required value={form.region} onChange={set('region')} />
+          </label>
+          <label>
+            {t('form.city')} <span className="hint">{t('form.optional')}</span>
+            <input maxLength={80} value={form.city} onChange={set('city')} placeholder={t('form.cityPh')} />
           </label>
         </div>
       </div>

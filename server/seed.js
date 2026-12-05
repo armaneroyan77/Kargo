@@ -4,13 +4,15 @@ require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const { User, Listing } = require('./models');
+const { guessRegion } = require('./search');
 
 const DEMO = {
   name: 'Demo Օգտատեր',
   email: 'demo@kargo.am',
   password: 'demo123',
   phone: '+374 91 000000',
-  city: 'Երևան',
+  region: 'yerevan',
+  city: 'Արաբկիր',
   bio: 'Demo հաշիվ՝ Kargo-ն փորձարկելու համար։',
   skills: ['moving', 'driver'],
   contactMethods: ['whatsapp', 'viber'],
@@ -38,7 +40,7 @@ const listings = [
   Object.assign(user, profile);
   await user.save();
   await Listing.deleteMany({ owner: user._id });
-  await Listing.insertMany(listings.map((l) => ({ ...l, owner: user._id, ownerName: user.name })));
+  await Listing.insertMany(listings.map((l) => ({ ...l, region: guessRegion(l.city), owner: user._id, ownerName: user.name })));
   console.log(`Պատրաստ է։ Demo մուտք՝ ${DEMO.email} / ${DEMO.password}`);
   await mongoose.disconnect();
 })().catch((e) => {

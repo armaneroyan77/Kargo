@@ -2,31 +2,64 @@ import { useEffect, useState } from 'react';
 import { api, CATEGORY_ICONS, CATEGORY_KEYS, TYPE_KEYS } from '../api.js';
 import { Rich, useI18n } from '../i18n.jsx';
 import ListingCard, { CardSkeleton } from '../components/ListingCard.jsx';
+import RegionSelect from '../components/RegionSelect.jsx';
+
+const EMPTY_FILTERS = { q: '', type: '', category: '', region: '' };
+const toParams = (filters, page) =>
+  new URLSearchParams([...Object.entries(filters).filter(([, v]) => v), ['page', String(page)]]);
 
 export default function Home() {
   const { t } = useI18n();
-  const [filters, setFilters] = useState({ q: '', type: '', category: '', city: '' });
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [items, setItems] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    let stale = false; // հին պատասխանը չպետք է ծածկի նորը
     // փոքր ուշացում, որ ամեն տառի վրա հարցում չուղարկի
-    const t = setTimeout(() => {
-      const params = new URLSearchParams(Object.entries(filters).filter(([, v]) => v));
+    const timer = setTimeout(() => {
       setLoading(true);
       setError('');
-      api('/listings?' + params)
-        .then(setItems)
-        .catch((e) => setError(e.message))
-        .finally(() => setLoading(false));
+      api('/listings?' + toParams(filters, 1))
+        .then((d) => {
+          if (stale) return;
+          setItems(d.items);
+          setTotal(d.total);
+          setPage(1);
+          setHasMore(d.hasMore);
+        })
+        .catch((e) => !stale && setError(e.message))
+        .finally(() => !stale && setLoading(false));
     }, 300);
-    return () => clearTimeout(t);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
   }, [filters]);
+
+  const loadMore = async () => {
+    setLoadingMore(true);
+    try {
+      const d = await api('/listings?' + toParams(filters, page + 1));
+      setItems((prev) => [...prev, ...d.items.filter((n) => !prev.some((p) => p._id === n._id))]);
+      setTotal(d.total);
+      setPage(page + 1);
+      setHasMore(d.hasMore);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
 
   const set = (key) => (e) => setFilters((f) => ({ ...f, [key]: e.target.value }));
   const pick = (key, value) => setFilters((f) => ({ ...f, [key]: value }));
-  const hasFilters = filters.q || filters.type || filters.category || filters.city;
+  const hasFilters = filters.q || filters.type || filters.category || filters.region;
 
   return (
     <>
@@ -44,9 +77,10 @@ export default function Home() {
           </label>
           <label className="search-field city">
             <span className="icon" aria-hidden>📍</span>
-            <input aria-label={t('home.city')} placeholder={t('home.city')} value={filters.city} onChange={set('city')} />
+            <RegionSelect aria-label={t('region.label')} placeholder={t('region.all')} value={filters.region} onChange={set('region')} />
           </label>
         </div>
+        <p className="search-hint">{t('home.searchHint')}</p>
       </section>
 
       <div className="chips" role="group" aria-label={t('home.categories')}>
@@ -72,7 +106,7 @@ export default function Home() {
         </div>
         {!loading && (
           <span className="result-count" aria-live="polite">
-            <Rich text={t('home.found', { n: items.length })} />
+            <Rich text={t('home.found', { n: total })} />
           </span>
         )}
       </div>
@@ -88,17 +122,26 @@ export default function Home() {
           <strong>{t('home.emptyTitle')}</strong>
           <p>{t('home.emptyText')}</p>
           {hasFilters && (
-            <button className="btn" onClick={() => setFilters({ q: '', type: '', category: '', city: '' })}>
+            <button className="btn" onClick={() => setFilters(EMPTY_FILTERS)}>
               {t('home.clearFilters')}
             </button>
           )}
         </div>
       ) : (
-        <div className="grid">
-          {items.map((l, i) => (
-            <ListingCard key={l._id} listing={l} index={i} />
-          ))}
-        </div>
+        <>
+          <div className="grid">
+            {items.map((l, i) => (
+              <ListingCard key={l._id} listing={l} index={i % 20} />
+            ))}
+          </div>
+          {hasMore && (
+            <div className="load-more">
+              <button className="btn" onClick={loadMore} disabled={loadingMore}>
+                {loadingMore ? '...' : t('home.loadMore')}
+              </button>
+            </div>
+          )}
+        </>
       )}
 
       <section className="how" aria-labelledby="how-title">

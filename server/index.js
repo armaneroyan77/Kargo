@@ -5,7 +5,8 @@ const express = require('express');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { User, Listing, Comment, CATEGORIES, TYPES, CONTACT_METHODS } = require('./models');
+const { User, Listing, Comment, CATEGORIES, TYPES, CONTACT_METHODS, REGIONS, listingExpiry } = require('./models');
+const { searchFilter, searchKeyFor, guessRegion } = require('./search');
 const { sendMail } = require('./mailer');
 const { i18n } = require('./messages');
 
@@ -20,7 +21,6 @@ app.use(express.json({ limit: '1mb' })); // avatar-ի համար
 
 // ---------- օգնական ֆունկցիաներ ----------
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
-const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const signToken = (user) =>
   jwt.sign({ id: user._id.toString(), name: user.name }, JWT_SECRET, { expiresIn: '7d' });
 // Օգտատիրոջ սեփական տվյալները (ներառյալ email և հեռախոս)
@@ -29,6 +29,7 @@ const publicUser = (user) => ({
   name: user.name,
   email: user.email,
   phone: user.phone || '',
+  region: user.region || '',
   city: user.city || '',
   avatar: user.avatar || '',
   bio: user.bio || '',
@@ -40,6 +41,7 @@ const publicUser = (user) => ({
 const profileView = (user) => ({
   id: user._id.toString(),
   name: user.name,
+  region: user.region || '',
   city: user.city || '',
   avatar: user.avatar || '',
   bio: user.bio || '',
@@ -47,6 +49,11 @@ const profileView = (user) => ({
   contactMethods: user.contactMethods || [],
   createdAt: user.createdAt,
 });
+const PAGE_SIZE = 20;
+// հանրային ցուցակներում երևում են միայն ակտիվ և չժամկետանցված հայտարարությունները
+const visibleFilter = () => ({ status: 'active', expiresAt: { $gt: new Date() } });
+// մարզը ցուցակից է, իսկ եթե չի նշված՝ գուշակում ենք բնակավայրից
+const pickRegion = (region, city) => (REGIONS.includes(region) ? region : guessRegion(city));
 const PHONE_RE = /^\+?[\d\s()-]{6,20}$/;
 const AVATAR_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const MAX_AVATAR_LENGTH = 300 * 1024;
@@ -57,7 +64,7 @@ function validateProfile(body) {
   const data = {
     name: (body.name || '').trim(),
     phone: (body.phone || '').trim(),
-    city: (body.city || '').trim(),
+    city: (body.city || '').trim().slice(0, 80),
     bio: (body.bio || '').trim().slice(0, 500),
     skills: [...new Set([].concat(body.skills || []))].filter((s) => CATEGORIES.includes(s)),
     contactMethods: [...new Set([].concat(body.contactMethods || []))].filter((m) => CONTACT_METHODS.includes(m)),
@@ -65,7 +72,8 @@ function validateProfile(body) {
   if (!data.name) return { error: 'nameRequired' };
   if (!data.phone) return { error: 'phoneRequired' };
   if (!PHONE_RE.test(data.phone)) return { error: 'invalidPhone' };
-  if (!data.city) return { error: 'cityRequired' };
+  data.region = pickRegion(body.region, data.city);
+  if (!data.region) return { error: 'regionRequired' };
   if (body.avatar !== undefined) {
     const avatar = body.avatar || '';
     if (avatar && (avatar.length > MAX_AVATAR_LENGTH || !AVATAR_RE.test(avatar))) return { error: 'invalidAvatar' };
@@ -93,13 +101,15 @@ function validateListing(body) {
     category: body.category,
     title: (body.title || '').trim(),
     description: (body.description || '').trim(),
-    city: (body.city || '').trim(),
+    city: (body.city || '').trim().slice(0, 80),
     phone: (body.phone || '').trim(),
     price: body.price === '' || body.price == null ? undefined : Number(body.price),
   };
   if (!TYPES.includes(data.type)) return { error: 'chooseType' };
   if (!CATEGORIES.includes(data.category)) return { error: 'chooseCategory' };
   if (data.title.length < 3) return { error: 'titleTooShort' };
+  data.region = pickRegion(body.region, data.city);
+  if (!data.region) return { error: 'regionRequired' };
   if (!data.phone) return { error: 'phoneRequired' };
   if (data.price !== undefined && (Number.isNaN(data.price) || data.price < 0))
     return { error: 'invalidPrice' };
@@ -114,7 +124,7 @@ app.post(
     const password = req.body.password || '';
     if (!req.body.name || !email || password.length < 6)
       return res.status(400).json({ error: req.t('fillAllFields') });
-    const { data, error } = validateProfile({ name: req.body.name, phone: req.body.phone, city: req.body.city });
+    const { data, error } = validateProfile({ name: req.body.name, phone: req.body.phone, region: req.body.region, city: req.body.city });
     if (error) return res.status(400).json({ error: req.t(error) });
     if (await User.findOne({ email }))
       return res.status(409).json({ error: req.t('emailTaken') });
@@ -215,7 +225,7 @@ app.get(
       return res.status(404).json({ error: req.t('userNotFound') });
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ error: req.t('userNotFound') });
-    const listings = await Listing.find({ owner: user._id }).sort({ createdAt: -1 }).limit(100);
+    const listings = await Listing.find({ owner: user._id, ...visibleFilter() }).sort({ createdAt: -1 }).limit(100);
     res.json({ user: profileView(user), listings });
   })
 );
@@ -224,17 +234,19 @@ app.get(
 app.get(
   '/api/listings',
   wrap(async (req, res) => {
-    const { q, type, category, city } = req.query;
-    const filter = {};
+    const { q, type, category, region } = req.query;
+    const page = Math.max(1, Math.min(500, parseInt(req.query.page, 10) || 1));
+    const filter = visibleFilter();
     if (TYPES.includes(type)) filter.type = type;
     if (CATEGORIES.includes(category)) filter.category = category;
-    if (city) filter.city = new RegExp(escapeRegex(String(city)), 'i');
-    if (q) {
-      const re = new RegExp(escapeRegex(String(q)), 'i');
-      filter.$or = [{ title: re }, { description: re }];
-    }
-    const listings = await Listing.find(filter).sort({ createdAt: -1 }).limit(200);
-    res.json(listings);
+    if (REGIONS.includes(region)) filter.region = region;
+    const words = q && searchFilter(String(q));
+    if (words) Object.assign(filter, words);
+    const [items, total] = await Promise.all([
+      Listing.find(filter).sort({ createdAt: -1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE),
+      Listing.countDocuments(filter),
+    ]);
+    res.json({ items, total, page, hasMore: page * PAGE_SIZE < total });
   })
 );
 
@@ -308,6 +320,26 @@ app.put(
   })
 );
 
+// Կարգավիճակ. close — «Գտնված է / փակված», activate — նորից ակտիվ ևս 30 օրով
+app.patch(
+  '/api/listings/:id/status',
+  auth,
+  wrap(async (req, res) => {
+    const listing = await findOwned(req, res);
+    if (!listing) return;
+    if (req.body.action === 'close') {
+      listing.status = 'closed';
+    } else if (req.body.action === 'activate') {
+      listing.status = 'active';
+      listing.expiresAt = listingExpiry();
+    } else {
+      return res.status(400).json({ error: req.t('badAction') });
+    }
+    await listing.save();
+    res.json(listing);
+  })
+);
+
 app.delete(
   '/api/listings/:id',
   auth,
@@ -372,8 +404,35 @@ if (!process.env.MONGODB_URI) {
   process.exit(1);
 }
 
+// Հին տվյալների թարմացում. որոնման բանալի, մարզ, կարգավիճակ, ժամկետ
+async function migrate() {
+  const listings = await Listing.collection
+    .find({ $or: [{ searchKey: { $exists: false } }, { status: { $exists: false } }, { expiresAt: { $exists: false } }, { region: { $exists: false } }] })
+    .toArray();
+  for (const l of listings) {
+    const set = { searchKey: searchKeyFor(l) };
+    if (!l.status) set.status = 'active';
+    if (!l.expiresAt) set.expiresAt = listingExpiry(); // հիններին տալիս ենք նոր 30 օր
+    const region = l.region || guessRegion(l.city);
+    if (region) set.region = region;
+    await Listing.collection.updateOne({ _id: l._id }, { $set: set });
+  }
+  const users = await User.collection.find({ region: { $exists: false }, city: { $exists: true } }).toArray();
+  let usersUpdated = 0;
+  for (const u of users) {
+    const region = guessRegion(u.city);
+    if (region) {
+      await User.collection.updateOne({ _id: u._id }, { $set: { region } });
+      usersUpdated++;
+    }
+  }
+  if (listings.length || usersUpdated)
+    console.log(`Migration: ${listings.length} listings, ${usersUpdated} users updated`);
+}
+
 mongoose
   .connect(process.env.MONGODB_URI)
+  .then(migrate)
   .then(() => {
     app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
   })

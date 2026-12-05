@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api, CATEGORY_ICONS, initials } from '../api.js';
+import { api, CATEGORY_ICONS, initials, listingState } from '../api.js';
+import { StatusBadge } from '../components/ListingCard.jsx';
 import Avatar from '../components/Avatar.jsx';
 import { CONTACT_ICONS, contactLink } from '../contact.js';
 import { useI18n } from '../i18n.jsx';
@@ -9,7 +10,7 @@ import { useAuth } from '../auth.jsx';
 export default function ListingDetail() {
   const { id } = useParams();
   const { user } = useAuth();
-  const { t, formatDate, formatPrice } = useI18n();
+  const { t, formatDate, formatPrice, place } = useI18n();
   const navigate = useNavigate();
   const [listing, setListing] = useState(null);
   const [owner, setOwner] = useState({ avatar: '', contactMethods: [] });
@@ -31,6 +32,19 @@ export default function ListingDetail() {
   if (!listing) return <p className="muted">{t('detail.loading')}</p>;
 
   const isOwner = user && user.id === listing.owner;
+  const { state, daysLeft } = listingState(listing);
+  const inactive = state !== 'active';
+  const where = place(listing);
+
+  const changeStatus = async (action) => {
+    if (action === 'close' && !confirm(t('detail.confirmClose'))) return;
+    try {
+      setListing(await api(`/listings/${id}/status`, { method: 'PATCH', body: { action } }));
+      setError('');
+    } catch (e) {
+      setError(e.message);
+    }
+  };
 
   const remove = async () => {
     if (!confirm(t('detail.confirmDelete'))) return;
@@ -69,6 +83,12 @@ export default function ListingDetail() {
       <div className="detail">
         <div>
           <article className="panel detail-main">
+            {inactive && (
+              <div className={`state-banner state-${state}`} role="status">
+                {state === 'closed' ? '✅ ' + t('detail.closedBanner') : '⏳ ' + t('detail.expiredBanner')}
+                {isOwner && <span className="state-banner-sub">{t('detail.ownerHidden')}</span>}
+              </div>
+            )}
             <div className="card-top">
               <span className="cat">
                 <span className="cat-icon">{CATEGORY_ICONS[listing.category]}</span>
@@ -79,7 +99,7 @@ export default function ListingDetail() {
             <h1>{listing.title}</h1>
             {listing.description && <p className="pre detail-desc">{listing.description}</p>}
             <div className="meta-list">
-              {listing.city && <span className="meta">📍 {listing.city}</span>}
+              {where && <span className="meta">📍 {where}</span>}
               <span className="meta">🗓 {formatDate(listing.createdAt)}</span>
               <span className="meta">💬 {t('detail.commentsCount', { n: comments.length })}</span>
             </div>
@@ -123,6 +143,7 @@ export default function ListingDetail() {
           <div className="panel">
             <div className="price-label">{t('detail.price')}</div>
             <div className="price">{formatPrice(listing.price)}</div>
+            {(!inactive || isOwner) && (<>
             <a href={`tel:${listing.phone.replace(/\s/g, '')}`} className="btn btn-call" aria-label={`${t('detail.call')} ${listing.phone}`}>
               📞 {t('detail.call')}
             </a>
@@ -139,6 +160,7 @@ export default function ListingDetail() {
                 })}
               </div>
             )}
+            </>)}
 
             <Link to={`/users/${listing.owner}`} className="owner owner-link">
               <Avatar name={listing.ownerName} src={owner.avatar} size="lg" />
@@ -149,6 +171,25 @@ export default function ListingDetail() {
               <span className="owner-arrow" aria-hidden>›</span>
             </Link>
           </div>
+
+          {isOwner && (
+            <div className="panel status-panel">
+              <div className="status-row">
+                <StatusBadge listing={listing} />
+                {state === 'active' && <span className="muted small">{t('detail.expiresIn', { n: daysLeft })}</span>}
+              </div>
+              {state === 'active' ? (
+                <>
+                  <button className="btn btn-success" onClick={() => changeStatus('close')}>{t('detail.markFound')}</button>
+                  {daysLeft <= 7 && (
+                    <button className="btn" onClick={() => changeStatus('activate')}>{t('detail.renew')}</button>
+                  )}
+                </>
+              ) : (
+                <button className="btn btn-primary" onClick={() => changeStatus('activate')}>{t('detail.activate')}</button>
+              )}
+            </div>
+          )}
 
           {isOwner && (
             <div className="owner-actions">

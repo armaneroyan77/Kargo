@@ -3,8 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api, CATEGORY_ICONS, CATEGORY_KEYS, TYPE_KEYS } from '../api.js';
 import { useI18n } from '../i18n.jsx';
 import { useAuth } from '../auth.jsx';
+import RegionSelect from '../components/RegionSelect.jsx';
 
-const EMPTY = { type: 'need', category: 'labor', title: '', description: '', price: '', city: '', phone: '' };
+const EMPTY = { type: 'need', category: 'labor', title: '', description: '', price: '', region: '', city: '', phone: '' };
 
 const TYPE_INFO = {
   need: { emoji: '🙋', sub: 'form.needSub' },
@@ -23,8 +24,13 @@ export default function ListingForm() {
   // նոր հայտարարության մեջ հեռախոսն ու քաղաքը վերցնում ենք պրոֆիլից
   useEffect(() => {
     if (id || !user) return;
-    setForm((f) => ({ ...f, phone: f.phone || user.phone || '', city: f.city || user.city || '' }));
-  }, [id, user?.phone, user?.city]);
+    setForm((f) => ({
+      ...f,
+      phone: f.phone || user.phone || '',
+      region: f.region || user.region || '',
+      city: f.city || user.city || '',
+    }));
+  }, [id, user?.phone, user?.region, user?.city]);
 
   useEffect(() => {
     if (!id) return;
@@ -36,6 +42,7 @@ export default function ListingForm() {
           title: listing.title,
           description: listing.description || '',
           price: listing.price ?? '',
+          region: listing.region || '',
           city: listing.city || '',
           phone: listing.phone,
         })
@@ -118,18 +125,24 @@ export default function ListingForm() {
 
       <div className="form-section">
       <p className="form-section-title"><span className="step">4</span> {t('form.step4')}</p>
-      <div className="row three">
+      <div className="row">
         <label>
           {t('form.price')} <span className="hint">{t('form.priceHint')}</span>
           <input type="number" min={0} value={form.price} onChange={set('price')} placeholder={t('price.negotiable')} />
         </label>
         <label>
-          {t('form.city')}
-          <input value={form.city} onChange={set('city')} placeholder={t('form.cityPh')} />
-        </label>
-        <label>
           {t('form.phone')}
           <input required type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="+374 XX XXXXXX" />
+        </label>
+      </div>
+      <div className="row">
+        <label>
+          {t('region.label')}
+          <RegionSelect required value={form.region} onChange={set('region')} />
+        </label>
+        <label>
+          {t('form.city')} <span className="hint">{t('form.optional')}</span>
+          <input maxLength={80} value={form.city} onChange={set('city')} placeholder={t('form.cityPh')} />
         </label>
       </div>
       </div>

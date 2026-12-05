@@ -39,7 +39,7 @@ export default function MyListings() {
       ) : (
         <div className="grid">
           {items.map((l, i) => (
-            <ListingCard key={l._id} listing={l} index={i} />
+            <ListingCard key={l._id} listing={l} index={i} showStatus />
           ))}
         </div>
       )}

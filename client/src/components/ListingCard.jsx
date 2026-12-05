@@ -1,11 +1,28 @@
 import { Link } from 'react-router-dom';
-import { CATEGORY_ICONS } from '../api.js';
+import { CATEGORY_ICONS, listingState } from '../api.js';
 import { useI18n } from '../i18n.jsx';
 
-export default function ListingCard({ listing, index = 0 }) {
-  const { t, formatPrice, formatDate } = useI18n();
+export function StatusBadge({ listing }) {
+  const { t } = useI18n();
+  const { state, daysLeft } = listingState(listing);
   return (
-    <Link to={`/listings/${listing._id}`} className="card" style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}>
+    <span className={`status status-${state}`}>
+      {t(`status.${state}`)}
+      {state === 'active' && <span className="status-days"> · {t('status.daysLeft', { n: daysLeft })}</span>}
+    </span>
+  );
+}
+
+export default function ListingCard({ listing, index = 0, showStatus = false }) {
+  const { t, formatPrice, formatDate, place } = useI18n();
+  const where = place(listing);
+  const inactive = showStatus && listingState(listing).state !== 'active';
+  return (
+    <Link
+      to={`/listings/${listing._id}`}
+      className={inactive ? 'card card-inactive' : 'card'}
+      style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}
+    >
       <div className="card-top">
         <span className="cat">
           <span className="cat-icon">{CATEGORY_ICONS[listing.category]}</span>
@@ -15,10 +32,11 @@ export default function ListingCard({ listing, index = 0 }) {
       </div>
       <h3>{listing.title}</h3>
       {listing.description && <p className="card-desc">{listing.description}</p>}
+      {showStatus && <StatusBadge listing={listing} />}
       <div className="card-bottom">
         <span className="card-price">{formatPrice(listing.price)}</span>
         <span className="card-meta">
-          {listing.city && <span>📍 {listing.city}</span>}
+          {where && <span>📍 {where}</span>}
           <span>{formatDate(listing.createdAt)}</span>
         </span>
       </div>

@@ -8,7 +8,7 @@ import { CONTACT_ICONS } from '../contact.js';
 
 export default function UserProfile() {
   const { id } = useParams();
-  const { t, locale } = useI18n();
+  const { t, locale, place } = useI18n();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
@@ -31,7 +31,7 @@ export default function UserProfile() {
         <div className="profile-info">
           <h1>{user.name}</h1>
           <div className="meta-list">
-            {user.city && <span className="meta">📍 {user.city}</span>}
+            {place(user) && <span className="meta">📍 {place(user)}</span>}
             {user.createdAt && <span className="meta">🗓 {t('user.memberSince', { date: since })}</span>}
           </div>
           {user.bio && <p className="pre profile-bio">{user.bio}</p>}

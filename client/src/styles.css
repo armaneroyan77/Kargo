@@ -196,6 +196,13 @@ h1, h2, h3 { margin: 0 0 .5rem; line-height: 1.2; letter-spacing: -.01em; }
 .search-field.city { flex: 0 0 34%; }
 .search input { font-size: 1.02rem; border: 0; background: transparent; padding: 10px 0; box-shadow: none !important; outline: none !important; }
 .search .icon { opacity: .6; }
+.search select {
+  flex: 1; min-width: 0; font-size: 1.02rem; border: 0; background: transparent; padding: 10px 0; cursor: pointer;
+  box-shadow: none !important; outline: none !important; color: var(--text);
+}
+.search-field:has(select:focus-visible) { outline: 3px solid var(--primary); outline-offset: -3px; border-radius: 999px; }
+.search-hint { margin: 12px 0 0; font-size: .82rem; color: var(--muted); }
+.load-more { display: flex; justify-content: center; margin-top: 28px; }
 
 /* ───────── type switch & chips ───────── */
 .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
@@ -390,6 +397,22 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .msg-buttons .btn { flex: 1; min-width: 110px; padding: 10px 12px; font-size: .9rem; }
 .owner-actions { display: flex; gap: 10px; }
 .owner-actions > * { flex: 1; }
+.status-panel { display: flex; flex-direction: column; gap: 10px; padding: 20px; }
+.status-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.btn-success { color: var(--offer); }
+.btn-success:hover { border-color: var(--offer); background: var(--offer-soft); color: var(--offer); }
+.state-banner { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; margin-bottom: 18px; border-radius: var(--radius-sm); font-weight: 600; }
+.state-banner-sub { font-weight: 400; font-size: .88rem; opacity: .85; }
+.state-closed { background: var(--offer-soft); color: var(--offer); }
+.state-expired { background: var(--bg-soft); color: var(--muted); }
+
+.status { align-self: flex-start; display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+.status-active { background: var(--offer-soft); color: var(--offer); }
+.status-closed { background: var(--bg-soft); color: var(--muted); }
+.status-expired { background: var(--danger-soft); color: var(--danger); }
+.status-days { font-weight: 500; }
+.card-inactive { opacity: .72; }
+.card-inactive:hover { opacity: 1; }
 
 .comments { margin-top: 24px; }
 .comments h3 { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; margin-bottom: 16px; }

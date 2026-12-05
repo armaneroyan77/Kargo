@@ -2,6 +2,19 @@ import { getLang, translate } from './i18n.jsx';
 
 export const CATEGORY_KEYS = ['labor', 'pets', 'driver', 'moving', 'other'];
 export const TYPE_KEYS = ['need', 'offer'];
+export const REGION_KEYS = [
+  'yerevan', 'aragatsotn', 'ararat', 'armavir', 'gegharkunik', 'kotayk',
+  'lori', 'shirak', 'syunik', 'tavush', 'vayots_dzor',
+];
+
+const DAY = 24 * 60 * 60 * 1000;
+
+// active | closed | expired, և քանի օր է մնացել
+export function listingState(listing) {
+  if (listing.status === 'closed') return { state: 'closed', daysLeft: 0 };
+  const left = listing.expiresAt ? Math.ceil((new Date(listing.expiresAt) - Date.now()) / DAY) : 30;
+  return left > 0 ? { state: 'active', daysLeft: left } : { state: 'expired', daysLeft: 0 };
+}
 
 export async function api(path, { method = 'GET', body } = {}) {
   const token = localStorage.getItem('token');

@@ -3,13 +3,14 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import AuthLayout from '../components/AuthLayout.jsx';
+import RegionSelect from '../components/RegionSelect.jsx';
 import { useI18n } from '../i18n.jsx';
 
 export default function Register() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const { t } = useI18n();
-  const [form, setForm] = useState({ name: '', email: '', phone: '', city: '', password: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', region: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -52,8 +53,8 @@ export default function Register() {
           <input type="tel" autoComplete="tel" required value={form.phone} onChange={set('phone')} placeholder="+374 XX XXXXXX" />
         </label>
         <label>
-          {t('register.city')}
-          <input required autoComplete="address-level2" value={form.city} onChange={set('city')} placeholder={t('register.cityPh')} />
+          {t('region.label')}
+          <RegionSelect required value={form.region} onChange={set('region')} />
         </label>
       </div>
       <label>
