@@ -42,10 +42,6 @@ export default function App() {
             <LangSwitcher />
             {user ? (
               <>
-                <NavLink to="/my" className="nav-link" aria-label={t('nav.myListings')}>
-                  <span className="hide-sm">{t('nav.myListings')}</span>
-                  <span className="show-sm" aria-hidden>📋</span>
-                </NavLink>
                 <NavLink to="/new" className="btn btn-primary" aria-label={t('nav.newListing')}>
                   + <span className="hide-sm">{t('nav.listing')}</span>
                 </NavLink>

@@ -68,10 +68,6 @@ export default function UserMenu() {
 
       {open && (
         <div className="user-menu" role="menu" aria-label={user.name} onKeyDown={onMenuKey}>
-          <div className="user-menu-head">
-            <strong>{user.name}</strong>
-            {user.email && <span className="muted small">{user.email}</span>}
-          </div>
           <Link ref={(el) => (itemRefs.current[0] = el)} to="/profile" role="menuitem" className="user-menu-item" onClick={close}>
             {t('nav.profile')}
           </Link>
