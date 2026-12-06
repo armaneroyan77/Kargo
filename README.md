@@ -136,9 +136,10 @@ npm test
 | POST | `/api/reset-password` | Նոր գաղտնաբառ (հղման token-ով) |
 | GET | `/api/me` | Իմ տվյալները 🔒 |
 | PUT | `/api/me` | Խմբագրել պրոֆիլը 🔒 |
-| GET | `/api/users/:id` | Հանրային պրոֆիլ + ակտիվ հայտարարություններ |
-| GET | `/api/listings?q=&type=&category=&region=&page=` | Ցուցակ + որոնում |
-| GET | `/api/listings/:id` | Հայտարարություն + մեկնաբանություններ |
+| GET | `/api/users/:id` | Հանրային պրոֆիլ + ակտիվ հայտարարություններ (առանց հեռախոսի) |
+| GET | `/api/listings?q=&type=&category=&region=&page=` | Ցուցակ + որոնում (առանց հեռախոսի) |
+| GET | `/api/listings/:id` | Հայտարարություն + մեկնաբանություններ (առանց հեռախոսի) |
+| GET | `/api/listings/:id/phone` | Հեռախոսահամարը 🔒 (միայն երևացող հայտարարության համար, տերը և admin-ը՝ միշտ; 30 հարցում ժամում մեկ օգտատիրոջ համար) |
 | POST | `/api/listings` | Ստեղծել 🔒 |
 | PUT | `/api/listings/:id` | Խմբագրել 🔒 (միայն տերը) |
 | PATCH | `/api/listings/:id/status` | Փակել / նորից ակտիվացնել 🔒 (միայն տերը) |

@@ -1,4 +1,5 @@
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const mongoose = require('mongoose');
 const { User, Listing, Comment, CATEGORIES, TYPES, REGIONS, LIMITS, listingExpiry } = require('../models');
 const { searchFilter } = require('../search');
@@ -14,6 +15,18 @@ const shorten = (text, max) => {
   if (!text || text.length <= max) return text;
   return Array.from(text).slice(0, max).join('');
 };
+
+// հեռախոսահամարը (scraping-ի դեմ). մեկ օգտատիրոջից ժամում առավելագույնը այսքան հարցում
+const PHONE_LIMIT_PER_HOUR = 30;
+const phoneLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: PHONE_LIMIT_PER_HOUR,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  // auth-ից հետո է, ուստի հաշվում ենք ըստ օգտատիրոջ, ոչ թե IP-ի
+  keyGenerator: (req) => req.user.id,
+  handler: (req, res, next, options) => res.status(options.statusCode).json({ error: req.t('tooManyRequests') }),
+});
 
 const router = express.Router();
 
@@ -31,7 +44,8 @@ router.get(
     if (words) Object.assign(filter, words);
     // ընդհանուր քանակը հաշվում ենք միայն 1-ին էջում, իսկ hasMore-ի համար վերցնում ենք մեկ ավելի
     const [found, total] = await Promise.all([
-      Listing.find(filter).sort({ createdAt: -1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE + 1).lean(),
+      // հեռախոսը հանրային ցուցակում չկա (scraping-ի դեմ). այն տրվում է միայն /api/listings/:id/phone-ով
+      Listing.find(filter).select('-phone').sort({ createdAt: -1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE + 1).lean(),
       page === 1 ? Listing.countDocuments(filter) : null,
     ]);
     const hasMore = found.length > PAGE_SIZE;
@@ -54,7 +68,8 @@ router.get(
   wrap(async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id))
       return res.status(404).json({ error: req.t('listingNotFound') });
-    const listing = await Listing.findById(req.params.id);
+    // առանց հեռախոսի (տես /api/listings/:id/phone)
+    const listing = await Listing.findById(req.params.id).select('-phone');
     if (!listing) return res.status(404).json({ error: req.t('listingNotFound') });
     // թաքցվածը՝ 404 բոլորի համար, բացի տիրոջից և admin-ից
     if (isModerated(listing)) {
@@ -71,6 +86,27 @@ router.get(
       comments,
       owner: { avatar: owner?.avatar || '', contactMethods: owner?.contactMethods || [] },
     });
+  })
+);
+
+// Հեռախոսահամար՝ միայն մուտք գործածների համար։ Տերը և admin-ը՝ միշտ,
+// մյուսները՝ միայն երևացող (ոչ թաքցված, ակտիվ, չժամկետանց) հայտարարության համար
+router.get(
+  '/listings/:id/phone',
+  auth,
+  phoneLimiter,
+  wrap(async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id))
+      return res.status(404).json({ error: req.t('listingNotFound') });
+    const listing = await Listing.findById(req.params.id).select('owner phone status expiresAt hidden ownerBanned').lean();
+    if (!listing) return res.status(404).json({ error: req.t('listingNotFound') });
+    if (!(req.user.isAdmin || req.user.id === listing.owner.toString())) {
+      // նույնը, ինչ մանրամասն էջում. թաքցվածը՝ 404
+      if (isModerated(listing)) return res.status(404).json({ error: req.t('listingNotFound') });
+      if (listing.status !== 'active' || listing.expiresAt <= new Date())
+        return res.status(403).json({ error: req.t('phoneUnavailable') });
+    }
+    res.json({ phone: listing.phone });
   })
 );
 

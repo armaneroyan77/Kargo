@@ -19,8 +19,14 @@ export default function ListingDetail() {
   const [comments, setComments] = useState([]);
   const [text, setText] = useState('');
   const [error, setError] = useState('');
+  // հեռախոսը բեռնվում է միայն «Ցույց տալ համարը» սեղմելիս (scraping-ի դեմ)
+  const [phone, setPhone] = useState('');
+  const [phoneBusy, setPhoneBusy] = useState(false);
+  const [phoneError, setPhoneError] = useState('');
 
   useEffect(() => {
+    setPhone('');
+    setPhoneError('');
     api(`/listings/${id}`)
       .then((d) => {
         setListing(d.listing);
@@ -37,6 +43,20 @@ export default function ListingDetail() {
   const { state, daysLeft } = listingState(listing);
   const inactive = state !== 'active';
   const where = place(listing);
+
+  const showPhone = async () => {
+    // համարը տեսնում են միայն մուտք գործածները
+    if (!user) return navigate('/login');
+    setPhoneBusy(true);
+    setPhoneError('');
+    try {
+      setPhone((await api(`/listings/${id}/phone`)).phone);
+    } catch (e) {
+      setPhoneError(e.message);
+    } finally {
+      setPhoneBusy(false);
+    }
+  };
 
   const changeStatus = async (action) => {
     if (action === 'close' && !confirm(t('detail.confirmClose'))) return;
@@ -148,15 +168,21 @@ export default function ListingDetail() {
           <div className="panel">
             <div className="price-label">{t('detail.price')}</div>
             <div className="price">{formatPrice(listing.price)}</div>
-            {(!inactive || isOwner) && (<>
-            <a href={`tel:${listing.phone.replace(/\s/g, '')}`} className="btn btn-call" aria-label={`${t('detail.call')} ${listing.phone}`}>
+            {(!inactive || isOwner) && !phone && (<>
+            <button type="button" className="btn btn-call" onClick={showPhone} disabled={phoneBusy}>
+              📞 {phoneBusy ? '...' : t('detail.showPhone')}
+            </button>
+            {phoneError && <div className="alert" role="alert" style={{ marginTop: 10 }}>{phoneError}</div>}
+            </>)}
+            {(!inactive || isOwner) && phone && (<>
+            <a href={`tel:${phone.replace(/\s/g, '')}`} className="btn btn-call" aria-label={`${t('detail.call')} ${phone}`}>
               📞 {t('detail.call')}
             </a>
-            <p className="muted small" style={{ textAlign: 'center', margin: '10px 0 0' }}>{listing.phone}</p>
+            <p className="muted small" style={{ textAlign: 'center', margin: '10px 0 0' }}>{phone}</p>
             {owner.contactMethods.length > 0 && (
               <div className="msg-buttons">
                 {owner.contactMethods.map((m) => {
-                  const href = contactLink(m, listing.phone);
+                  const href = contactLink(m, phone);
                   return href ? (
                     <a key={m} href={href} target="_blank" rel="noopener noreferrer" className={`btn btn-msg msg-${m}`}>
                       <span aria-hidden>{CONTACT_ICONS[m]}</span> {t(`contact.${m}`)}

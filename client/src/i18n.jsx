@@ -78,6 +78,7 @@ const dict = {
     'detail.commentsClosed': 'Հայտարարությունը փակված է կամ ժամկետանց, նոր մեկնաբանություններ ավելացնել հնարավոր չէ։',
     'detail.price': 'Գին',
     'detail.call': 'Զանգել',
+    'detail.showPhone': 'Ցույց տալ համարը',
     'detail.author': 'Հայտարարության հեղինակ',
     'detail.edit': 'Խմբագրել',
 
@@ -329,6 +330,7 @@ const dict = {
     'detail.commentsClosed': 'This listing is closed or expired, new comments are disabled.',
     'detail.price': 'Price',
     'detail.call': 'Call',
+    'detail.showPhone': 'Show number',
     'detail.author': 'Posted by',
     'detail.edit': 'Edit',
 
@@ -580,6 +582,7 @@ const dict = {
     'detail.commentsClosed': 'Объявление закрыто или истекло, новые комментарии недоступны.',
     'detail.price': 'Цена',
     'detail.call': 'Позвонить',
+    'detail.showPhone': 'Показать номер',
     'detail.author': 'Автор объявления',
     'detail.edit': 'Редактировать',
 

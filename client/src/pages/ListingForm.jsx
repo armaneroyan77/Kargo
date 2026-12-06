@@ -44,8 +44,13 @@ export default function ListingForm() {
 
   useEffect(() => {
     if (!id) return;
-    api(`/listings/${id}`)
-      .then(({ listing }) => {
+    // հեռախոսը մանրամասն պատասխանում չկա, ուստի տերը այն վերցնում է առանձին
+    const phoneReq = api(`/listings/${id}/phone`).catch((e) => {
+      setError(e.message); // օր.՝ սահմանաչափ. ձևը բացվում է, համարը կարելի է նորից գրել
+      return { phone: '' };
+    });
+    Promise.all([api(`/listings/${id}`), phoneReq])
+      .then(([{ listing }, { phone }]) => {
         // ուրիշի հայտարարությունը խմբագրել չի կարելի՝ տանում ենք դիտման էջ
         if (listing.owner !== user?.id) {
           navigate(`/listings/${id}`, { replace: true });
@@ -59,7 +64,7 @@ export default function ListingForm() {
           price: listing.price ?? '',
           region: listing.region || '',
           city: listing.city || '',
-          phone: listing.phone,
+          phone: phone || '',
         });
       })
       .catch((e) => setError(e.message));
