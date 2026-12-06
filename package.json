@@ -8,7 +8,8 @@
     "build": "npm install --prefix client --include=dev && npm run build --prefix client",
     "start": "node server/index.js",
     "seed": "node server/seed.js",
-    "admin": "node server/admin.js"
+    "admin": "node server/admin.js",
+    "test": "vitest run"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -21,5 +22,10 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.4.0",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   }
 }
