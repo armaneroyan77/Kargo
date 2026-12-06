@@ -11,7 +11,7 @@ const { sendMail } = require('./mailer');
 const { i18n } = require('./messages');
 
 const PORT = process.env.PORT || 3000;
-const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
+const JWT_SECRET = process.env.JWT_SECRET;
 // հղումը, որը դրվում է գաղտնաբառի վերականգնման նամակում
 const APP_URL = (process.env.APP_URL || 'http://localhost:5173').replace(/\/$/, '');
 
@@ -111,6 +111,7 @@ function validateListing(body) {
   data.region = pickRegion(body.region, data.city);
   if (!data.region) return { error: 'regionRequired' };
   if (!data.phone) return { error: 'phoneRequired' };
+  if (!PHONE_RE.test(data.phone)) return { error: 'invalidPhone' };
   if (data.price !== undefined && (Number.isNaN(data.price) || data.price < 0))
     return { error: 'invalidPrice' };
   return { data };
@@ -157,11 +158,16 @@ app.post(
       user.resetTokenExpires = new Date(Date.now() + 60 * 60 * 1000);
       await user.save();
       const link = `${APP_URL}/reset-password?token=${token}`;
-      await sendMail({
-        to: user.email,
-        subject: req.t('resetEmailSubject'),
-        text: req.t('resetEmailText', { name: user.name, link }),
-      });
+      // նամակի սխալը չպետք է հանգեցնի 500-ի (օր.՝ Render-ի free tier-ում SMTP-ն փակ է)
+      try {
+        await sendMail({
+          to: user.email,
+          subject: req.t('resetEmailSubject'),
+          text: req.t('resetEmailText', { name: user.name, link }),
+        });
+      } catch (err) {
+        console.error('Password reset email failed:', err.message);
+      }
     }
     res.json({ ok: true });
   })
@@ -359,8 +365,11 @@ app.post(
   wrap(async (req, res) => {
     const body = (req.body.body || '').trim();
     if (!body) return res.status(400).json({ error: req.t('emptyComment') });
-    if (!mongoose.isValidObjectId(req.params.id) || !(await Listing.exists({ _id: req.params.id })))
-      return res.status(404).json({ error: req.t('listingNotFound') });
+    const listing = mongoose.isValidObjectId(req.params.id) ? await Listing.findById(req.params.id) : null;
+    if (!listing) return res.status(404).json({ error: req.t('listingNotFound') });
+    // փակված կամ ժամկետանց հայտարարությանը մեկնաբանել չի կարելի
+    if (listing.status !== 'active' || listing.expiresAt <= new Date())
+      return res.status(400).json({ error: req.t('listingInactive') });
     const comment = await Comment.create({
       listing: req.params.id,
       author: req.user.id,
@@ -378,8 +387,12 @@ app.delete(
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: req.t('notFound') });
     const comment = await Comment.findById(req.params.id);
     if (!comment) return res.status(404).json({ error: req.t('notFound') });
-    if (comment.author.toString() !== req.user.id)
-      return res.status(403).json({ error: req.t('notYourComment') });
+    // ջնջել կարող է մեկնաբանության հեղինակը կամ հայտարարության տերը
+    if (comment.author.toString() !== req.user.id) {
+      const listing = await Listing.findById(comment.listing).select('owner');
+      if (!listing || listing.owner.toString() !== req.user.id)
+        return res.status(403).json({ error: req.t('notYourComment') });
+    }
     await comment.deleteOne();
     res.json({ ok: true });
   })
@@ -401,6 +414,10 @@ app.use((err, req, res, next) => {
 
 if (!process.env.MONGODB_URI) {
   console.error('MONGODB_URI-ն նշված չէ։ Ստեղծեք .env ֆայլ (տես .env.example)');
+  process.exit(1);
+}
+if (!JWT_SECRET) {
+  console.error('JWT_SECRET-ը նշված չէ։ Ավելացրեք այն .env ֆայլում (տես .env.example)');
   process.exit(1);
 }
 

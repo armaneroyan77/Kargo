@@ -119,7 +119,8 @@ export default function ListingDetail() {
                   <div className="comment-head">
                     <strong>{c.authorName}</strong>
                     <span className="muted small">{formatDate(c.createdAt)}</span>
-                    {user && user.id === c.author && (
+                    {/* ջնջել կարող են հեղինակը և հայտարարության տերը */}
+                    {user && (user.id === c.author || isOwner) && (
                       <button className="link-btn small" onClick={() => deleteComment(c._id)}>{t('detail.delete')}</button>
                     )}
                   </div>
@@ -128,7 +129,9 @@ export default function ListingDetail() {
               </div>
             ))}
 
-            {user ? (
+            {inactive ? (
+              <p className="muted">{t('detail.commentsClosed')}</p>
+            ) : user ? (
               <form onSubmit={addComment} className="comment-form">
                 <textarea aria-label={t('detail.comment')} rows={3} required value={text} onChange={(e) => setText(e.target.value)} placeholder={t('detail.commentPlaceholder')} />
                 <button className="btn btn-primary">{t('detail.send')}</button>

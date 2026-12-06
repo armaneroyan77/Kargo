@@ -35,7 +35,12 @@ export default function ListingForm() {
   useEffect(() => {
     if (!id) return;
     api(`/listings/${id}`)
-      .then(({ listing }) =>
+      .then(({ listing }) => {
+        // ուրիշի հայտարարությունը խմբագրել չի կարելի՝ տանում ենք դիտման էջ
+        if (listing.owner !== user?.id) {
+          navigate(`/listings/${id}`, { replace: true });
+          return;
+        }
         setForm({
           type: listing.type,
           category: listing.category,
@@ -45,10 +50,10 @@ export default function ListingForm() {
           region: listing.region || '',
           city: listing.city || '',
           phone: listing.phone,
-        })
-      )
+        });
+      })
       .catch((e) => setError(e.message));
-  }, [id]);
+  }, [id, user?.id]);
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
