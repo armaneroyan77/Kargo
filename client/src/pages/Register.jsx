@@ -11,7 +11,7 @@ export default function Register() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const { t } = useI18n();
-  const [form, setForm] = useState({ name: '', email: '', phone: '', region: '', password: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', region: '', password: '', confirm: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -19,10 +19,12 @@ export default function Register() {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (form.password !== form.confirm) return setError(t('reset.mismatch'));
     setBusy(true);
     setError('');
     try {
-      login(await api('/register', { method: 'POST', body: form }));
+      const { confirm, ...body } = form; // կրկնված գաղտնաբառը սերվեր չենք ուղարկում
+      login(await api('/register', { method: 'POST', body }));
       navigate('/');
     } catch (err) {
       setError(err.message);
@@ -42,7 +44,7 @@ export default function Register() {
       {error && <div className="alert" role="alert">{error}</div>}
       <label>
         {t('register.name')}
-        <input required autoComplete="name" value={form.name} onChange={set('name')} />
+        <input required maxLength={60} autoComplete="name" value={form.name} onChange={set('name')} />
       </label>
       <label>
         Email
@@ -61,6 +63,10 @@ export default function Register() {
       <label>
         {t('register.password')}
         <input type="password" autoComplete="new-password" required minLength={6} value={form.password} onChange={set('password')} />
+      </label>
+      <label>
+        {t('reset.confirm')}
+        <input type="password" autoComplete="new-password" required minLength={6} value={form.confirm} onChange={set('confirm')} />
       </label>
       <button className="btn btn-primary btn-block" disabled={busy}>{busy ? '...' : t('register.submit')}</button>
       <p className="muted small form-foot">

@@ -10,7 +10,7 @@ const listingExpiry = () => new Date(Date.now() + LISTING_DAYS * 24 * 60 * 60 * 
 
 const userSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true, trim: true },
+    name: { type: String, required: true, trim: true, maxlength: 60 },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },
     phone: { type: String, trim: true, maxlength: 30 },

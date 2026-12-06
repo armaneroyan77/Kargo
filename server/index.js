@@ -21,6 +21,17 @@ app.use(express.json({ limit: '1mb' })); // avatar-ի համար
 
 // ---------- օգնական ֆունկցիաներ ----------
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+// տեքստային դաշտ. ոչ string արժեքը (թիվ, օբյեկտ, զանգված) դառնում է դատարկ տող
+const str = (v) => (typeof v === 'string' ? v.trim() : '');
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_EMAIL_LENGTH = 254;
+const MAX_NAME_LENGTH = 60;
+// Գաղտնաբառի ստուգում։ bcrypt-ը օգտագործում է միայն առաջին 72 բայթը, ուստի ավելի երկարը չենք ընդունում
+function passwordError(password) {
+  if (typeof password !== 'string' || password.length < 6) return 'passwordTooShort';
+  if (Buffer.byteLength(password) > 72) return 'passwordTooLong';
+  return null;
+}
 const signToken = (user) =>
   jwt.sign({ id: user._id.toString(), name: user.name }, JWT_SECRET, { expiresIn: '7d' });
 // Օգտատիրոջ սեփական տվյալները (ներառյալ email և հեռախոս)
@@ -71,14 +82,15 @@ const hashToken = (token) => crypto.createHash('sha256').update(token).digest('h
 // Պրոֆիլի դաշտերի ստուգում։ Սխալի դեպքում վերադարձնում է թարգմանության բանալին
 function validateProfile(body) {
   const data = {
-    name: (body.name || '').trim(),
-    phone: (body.phone || '').trim(),
-    city: (body.city || '').trim().slice(0, 80),
-    bio: (body.bio || '').trim().slice(0, 500),
+    name: str(body.name),
+    phone: str(body.phone),
+    city: str(body.city).slice(0, 80),
+    bio: str(body.bio).slice(0, 500),
     skills: [...new Set([].concat(body.skills || []))].filter((s) => CATEGORIES.includes(s)),
     contactMethods: [...new Set([].concat(body.contactMethods || []))].filter((m) => CONTACT_METHODS.includes(m)),
   };
   if (!data.name) return { error: 'nameRequired' };
+  if (data.name.length > MAX_NAME_LENGTH) return { error: 'nameTooLong' };
   if (!data.phone) return { error: 'phoneRequired' };
   data.phone = normalizePhone(data.phone);
   if (!data.phone) return { error: 'invalidPhone' };
@@ -132,15 +144,26 @@ function validateListing(body) {
 app.post(
   '/api/register',
   wrap(async (req, res) => {
-    const email = (req.body.email || '').trim().toLowerCase();
-    const password = req.body.password || '';
-    if (!req.body.name || !email || password.length < 6)
+    const email = str(req.body.email).toLowerCase();
+    const { password } = req.body;
+    if (!str(req.body.name) || !email || typeof password !== 'string' || !password)
       return res.status(400).json({ error: req.t('fillAllFields') });
+    if (email.length > MAX_EMAIL_LENGTH || !EMAIL_RE.test(email))
+      return res.status(400).json({ error: req.t('invalidEmail') });
+    const passwordErr = passwordError(password);
+    if (passwordErr) return res.status(400).json({ error: req.t(passwordErr) });
     const { data, error } = validateProfile({ name: req.body.name, phone: req.body.phone, region: req.body.region, city: req.body.city });
     if (error) return res.status(400).json({ error: req.t(error) });
     if (await User.findOne({ email }))
       return res.status(409).json({ error: req.t('emailTaken') });
-    const user = await User.create({ ...data, email, passwordHash: await bcrypt.hash(password, 10) });
+    let user;
+    try {
+      user = await User.create({ ...data, email, passwordHash: await bcrypt.hash(password, 10) });
+    } catch (err) {
+      // երկու միաժամանակյա գրանցում նույն email-ով. unique index-ը թույլ չի տալիս
+      if (err.code === 11000) return res.status(409).json({ error: req.t('emailTaken') });
+      throw err;
+    }
     res.status(201).json({ token: signToken(user), user: publicUser(user) });
   })
 );
@@ -148,9 +171,11 @@ app.post(
 app.post(
   '/api/login',
   wrap(async (req, res) => {
-    const email = (req.body.email || '').trim().toLowerCase();
-    const user = await User.findOne({ email });
-    if (!user || !(await bcrypt.compare(req.body.password || '', user.passwordHash)))
+    const email = str(req.body.email).toLowerCase();
+    const { password } = req.body;
+    const user = email ? await User.findOne({ email }) : null;
+    // ոչ string գաղտնաբառը համարում ենք սխալ տվյալ
+    if (!user || typeof password !== 'string' || !(await bcrypt.compare(password, user.passwordHash)))
       return res.status(401).json({ error: req.t('wrongCredentials') });
     res.json({ token: signToken(user), user: publicUser(user) });
   })
@@ -160,7 +185,7 @@ app.post(
 app.post(
   '/api/forgot-password',
   wrap(async (req, res) => {
-    const email = (req.body.email || '').trim().toLowerCase();
+    const email = str(req.body.email).toLowerCase();
     const user = email && (await User.findOne({ email }));
     // պատասխանը միշտ նույնն է, որ չբացահայտենք՝ email-ը գրանցված է, թե ոչ
     if (user) {
@@ -188,8 +213,9 @@ app.post(
   '/api/reset-password',
   wrap(async (req, res) => {
     const token = String(req.body.token || '');
-    const password = req.body.password || '';
-    if (password.length < 6) return res.status(400).json({ error: req.t('passwordTooShort') });
+    const { password } = req.body;
+    const passwordErr = passwordError(password);
+    if (passwordErr) return res.status(400).json({ error: req.t(passwordErr) });
     const user = token
       ? await User.findOne({ resetTokenHash: hashToken(token), resetTokenExpires: { $gt: new Date() } })
       : null;
