@@ -60,6 +60,12 @@ const profileView = (user) => ({
   createdAt: user.createdAt,
 });
 const PAGE_SIZE = 20;
+const LIST_DESCRIPTION_LENGTH = 200;
+// կրճատում է տեքստը (Array.from՝ որ emoji-ն մեջտեղից չկտրվի)
+const shorten = (text, max) => {
+  if (!text || text.length <= max) return text;
+  return Array.from(text).slice(0, max).join('');
+};
 const MAX_PRICE = LIMITS.price; // 10 000 000 ֏
 // հանրային ցուցակներում երևում են միայն ակտիվ և չժամկետանցված հայտարարությունները
 const visibleFilter = () => ({ status: 'active', expiresAt: { $gt: new Date() } });
@@ -167,7 +173,7 @@ app.post(
     if (passwordErr) return res.status(400).json({ error: req.t(passwordErr) });
     const { data, error } = validateProfile({ name: req.body.name, phone: req.body.phone, region: req.body.region, city: req.body.city });
     if (error) return res.status(400).json({ error: req.t(error) });
-    if (await User.findOne({ email }))
+    if (await User.exists({ email }))
       return res.status(409).json({ error: req.t('emailTaken') });
     let user;
     try {
@@ -199,7 +205,8 @@ app.post(
   '/api/forgot-password',
   wrap(async (req, res) => {
     const email = str(req.body.email).toLowerCase();
-    const user = email && (await User.findOne({ email }));
+    // avatar-ը այստեղ պետք չէ (կարող է լինել մինչև 300 KB)
+    const user = email && (await User.findOne({ email }).select('-avatar'));
     // պատասխանը միշտ նույնն է, որ չբացահայտենք՝ email-ը գրանցված է, թե ոչ
     if (user) {
       const token = crypto.randomBytes(32).toString('hex');
@@ -281,7 +288,7 @@ app.get(
       return res.status(404).json({ error: req.t('userNotFound') });
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ error: req.t('userNotFound') });
-    const listings = await Listing.find({ owner: user._id, ...visibleFilter() }).sort({ createdAt: -1 }).limit(100);
+    const listings = await Listing.find({ owner: user._id, ...visibleFilter() }).sort({ createdAt: -1 }).limit(100).lean();
     res.json({ user: profileView(user), listings });
   })
 );
@@ -298,11 +305,15 @@ app.get(
     if (REGIONS.includes(region)) filter.region = region;
     const words = q && searchFilter(String(q));
     if (words) Object.assign(filter, words);
-    const [items, total] = await Promise.all([
-      Listing.find(filter).sort({ createdAt: -1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE),
-      Listing.countDocuments(filter),
+    // ընդհանուր քանակը հաշվում ենք միայն 1-ին էջում, իսկ hasMore-ի համար վերցնում ենք մեկ ավելի
+    const [found, total] = await Promise.all([
+      Listing.find(filter).sort({ createdAt: -1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE + 1).lean(),
+      page === 1 ? Listing.countDocuments(filter) : null,
     ]);
-    res.json({ items, total, page, hasMore: page * PAGE_SIZE < total });
+    const hasMore = found.length > PAGE_SIZE;
+    // ցուցակում ամբողջ նկարագրությունը պետք չէ (քարտը ցույց է տալիս 2 տող), ամբողջը՝ /api/listings/:id-ում
+    const items = found.slice(0, PAGE_SIZE).map((l) => ({ ...l, description: shorten(l.description, LIST_DESCRIPTION_LENGTH) }));
+    res.json({ items, total, page, hasMore });
   })
 );
 
@@ -310,7 +321,7 @@ app.get(
   '/api/my/listings',
   auth,
   wrap(async (req, res) => {
-    res.json(await Listing.find({ owner: req.user.id }).sort({ createdAt: -1 }));
+    res.json(await Listing.find({ owner: req.user.id }).sort({ createdAt: -1 }).limit(100).lean());
   })
 );
 
@@ -322,8 +333,8 @@ app.get(
     const listing = await Listing.findById(req.params.id);
     if (!listing) return res.status(404).json({ error: req.t('listingNotFound') });
     const [comments, owner] = await Promise.all([
-      Comment.find({ listing: listing._id }).sort({ createdAt: 1 }),
-      User.findById(listing.owner).select('avatar contactMethods'),
+      Comment.find({ listing: listing._id }).sort({ createdAt: 1 }).lean(),
+      User.findById(listing.owner).select('avatar contactMethods').lean(),
     ]);
     res.json({
       listing,
@@ -500,9 +511,20 @@ async function migrate() {
     console.log(`Migration: ${listings.length} listings, ${usersUpdated} users updated`);
 }
 
+// Index-ները համապատասխանեցնում ենք սխեմաներին. ջնջվում են սխեմայում չեղածները
+// (օր.՝ հին { status, expiresAt, createdAt }), ստեղծվում են նորերը
+async function syncIndexes() {
+  const started = Date.now();
+  await Listing.syncIndexes();
+  await Comment.syncIndexes();
+  await User.syncIndexes();
+  console.log(`syncIndexes finished in ${Date.now() - started} ms`);
+}
+
 mongoose
   .connect(process.env.MONGODB_URI)
   .then(migrate)
+  .then(syncIndexes)
   .then(() => {
     app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
   })

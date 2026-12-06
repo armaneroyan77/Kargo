@@ -63,7 +63,8 @@ export default function Home() {
     try {
       const d = await api('/listings?' + toParams(filters, page + 1));
       setItems((prev) => [...prev, ...d.items.filter((n) => !prev.some((p) => p._id === n._id))]);
-      setTotal(d.total);
+      // total-ը գալիս է միայն 1-ին էջում (հաջորդներում՝ null), ուստի պահում ենք եղածը
+      if (d.total != null) setTotal(d.total);
       setPage(page + 1);
       setHasMore(d.hasMore);
     } catch (e) {

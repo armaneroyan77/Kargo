@@ -32,7 +32,8 @@ const userSchema = new mongoose.Schema(
     skills: [{ type: String, enum: CATEGORIES }],
     contactMethods: [{ type: String, enum: CONTACT_METHODS }],
     // գաղտնաբառի վերականգնում. պահում ենք միայն token-ի hash-ը
-    resetTokenHash: { type: String, index: true },
+    // sparse՝ index-ում են միայն այն օգտատերերը, որոնք ունեն token (մնացածի մոտ դաշտը չկա)
+    resetTokenHash: { type: String, index: { sparse: true } },
     resetTokenExpires: { type: Date },
   },
   { timestamps: true }
@@ -57,7 +58,10 @@ const listingSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
-listingSchema.index({ status: 1, expiresAt: 1, createdAt: -1 });
+// ESR կանոն (Equality → Sort → Range). սկզբում հավասարության դաշտը (status),
+// հետո դասավորման դաշտը (createdAt), վերջում միջակայքի պայմանը (expiresAt > now)։
+// Այդպես MongoDB-ն արդյունքները կարդում է արդեն դասավորված՝ առանց հիշողության մեջ sort անելու
+listingSchema.index({ status: 1, createdAt: -1, expiresAt: 1 });
 listingSchema.index({ owner: 1, createdAt: -1 });
 listingSchema.pre('validate', function () {
   this.searchKey = searchKeyFor(this);
@@ -72,6 +76,8 @@ const commentSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+// անունը փոխելիս Comment.updateMany({ author })-ի համար
+commentSchema.index({ author: 1 });
 
 module.exports = {
   CATEGORIES,
