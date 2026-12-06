@@ -1,10 +1,31 @@
-// Ստեղծում է demo օգտատեր և մի քանի օրինակ հայտարարություն։
+// Ստեղծում է demo օգտատեր և մի քանի օրինակ հայտարարություն։ Միայն լոկալ մշակման համար։
 // Գործարկել՝ npm run seed
+// Production-ում (NODE_ENV=production) կամ ոչ լոկալ բազայի (օր.՝ Atlas) դեպքում
+// հրաժարվում է աշխատել, եթե բացահայտ նշված չէ ALLOW_SEED=yes
 require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const { User, Listing } = require('./models');
 const { guessRegion } = require('./search');
+
+// լոկալ է միայն mongodb://localhost / 127.0.0.1 / ::1 / 0.0.0.0 (mongodb+srv՝ երբեք)
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '::1', '[::1]', '0.0.0.0'];
+function isLocalDb(uri = '') {
+  const m = uri.match(/^mongodb:\/\/(?:[^@/]*@)?([^/?]+)/);
+  if (!m) return false;
+  return m[1].split(',').every((host) => LOCAL_HOSTS.includes(host.replace(/:\d+$/, '')));
+}
+
+function checkSeedAllowed() {
+  const reasons = [];
+  if (process.env.NODE_ENV === 'production') reasons.push('NODE_ENV=production');
+  if (!isLocalDb(process.env.MONGODB_URI)) reasons.push('MONGODB_URI-ն լոկալ բազա չէ (օր.՝ MongoDB Atlas)');
+  if (!reasons.length || process.env.ALLOW_SEED === 'yes') return;
+  console.error('✗ Seed-ը չաշխատեց. այն ստեղծում է demo հաշիվ (հայտնի գաղտնաբառով) և վերագրում նրա հայտարարությունները։');
+  console.error(`  Պատճառ՝ ${reasons.join('; ')}։`);
+  console.error('  Եթե իսկապես ուզում եք այս բազայում աշխատեցնել՝ ALLOW_SEED=yes npm run seed');
+  process.exit(1);
+}
 
 const DEMO = {
   name: 'Demo Օգտատեր',
@@ -16,6 +37,7 @@ const DEMO = {
   bio: 'Demo հաշիվ՝ Kargo-ն փորձարկելու համար։',
   skills: ['moving', 'driver'],
   contactMethods: ['whatsapp', 'viber'],
+  isAdmin: false, // demo հաշիվը երբեք ադմին չէ
 };
 
 const listings = [
@@ -30,6 +52,7 @@ const listings = [
 ];
 
 (async () => {
+  checkSeedAllowed();
   await mongoose.connect(process.env.MONGODB_URI);
   // հին demo email-ը (մինչև Kargo անվանափոխումը) փոխում ենք նորով, որ կրկնօրինակ չստեղծվի
   let user = await User.findOne({ email: { $in: [DEMO.email, 'demo@gortska.am'] } });
