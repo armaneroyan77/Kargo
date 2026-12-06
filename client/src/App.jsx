@@ -41,12 +41,8 @@ export default function App() {
           <nav className="nav" aria-label={t('nav.main')}>
             <LangSwitcher />
             {user ? (
-              <>
-                <NavLink to="/new" className="btn btn-primary" aria-label={t('nav.newListing')}>
-                  + <span className="hide-sm">{t('nav.listing')}</span>
-                </NavLink>
-                <UserMenu />
-              </>
+              // նոր հայտարարություն ավելացնում են «Իմ հայտարարությունները» էջից (menu-ից)
+              <UserMenu />
             ) : (
               <NavLink to="/login" className="btn btn-primary">{t('nav.login')}</NavLink>
             )}

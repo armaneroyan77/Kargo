@@ -10,6 +10,10 @@ import PhoneInput from '../components/PhoneInput.jsx';
 import { CONTACT_ICONS, CONTACT_METHODS } from '../contact.js';
 
 const AVATAR_SIZE = 256;
+// նկարը մինչև 5 ՄԲ (հետո այն միևնույն է փոքրացվում է 256px-ի)
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const BIO_MAX = 500; // նույնը, ինչ server/models.js-ի LIMITS.bio-ն
 
 // Նկարը կտրում ենք քառակուսի և փոքրացնում 256px, որ բազայում քիչ տեղ զբաղեցնի
 function resizeImage(file) {
@@ -77,6 +81,10 @@ export default function Profile() {
     const file = e.target.files[0];
     e.target.value = '';
     if (!file) return;
+    if (!PHOTO_TYPES.includes(file.type) || file.size > MAX_PHOTO_BYTES) {
+      setError(t('profile.photoInvalid'));
+      return;
+    }
     try {
       update({ avatar: await resizeImage(file) });
       setError('');
@@ -101,7 +109,7 @@ export default function Profile() {
   };
 
   return (
-    <form className="form" onSubmit={submit}>
+    <form className="form profile-form" onSubmit={submit} aria-busy={busy}>
       <BackButton fallback="/" />
       <div className="form-head">
         <div className="icon-badge">👤</div>
@@ -111,83 +119,113 @@ export default function Profile() {
       </div>
       {error && <div className="alert" role="alert">{error}</div>}
 
-      <div className="form-section">
-        <p className="form-section-title"><span className="step">1</span> {t('profile.basic')}</p>
+      {/* ───── 1. Հիմնական տվյալներ ───── */}
+      <section className="profile-section" aria-labelledby="profile-basic">
+        <div className="profile-section-head">
+          <h3 id="profile-basic" className="form-section-title"><span className="step">1</span> {t('profile.basic')}</h3>
+        </div>
+
         <div className="avatar-edit">
           <Avatar name={form.name} src={form.avatar} size="xl" />
           <div className="avatar-edit-actions">
-            <span className="field-label">{t('profile.photo')}</span>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <div className="avatar-edit-buttons">
               <button type="button" className="btn" onClick={() => fileRef.current.click()}>📷 {t('profile.uploadPhoto')}</button>
               {form.avatar && (
                 <button type="button" className="btn btn-danger" onClick={() => update({ avatar: '' })}>{t('profile.removePhoto')}</button>
               )}
             </div>
-            <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickPhoto} />
+            <span className="field-hint">{t('profile.photoHint')}</span>
+            <input ref={fileRef} type="file" accept={PHOTO_TYPES.join(',')} hidden onChange={pickPhoto} />
           </div>
         </div>
-        <div className="row">
-          <label>
-            {t('profile.name')}
-            <input required autoComplete="name" value={form.name} onChange={set('name')} />
+
+        <div className="profile-row cols-2">
+          <label className="field">
+            <span className="field-label-text">{t('profile.name')}</span>
+            <input required maxLength={60} autoComplete="name" value={form.name} onChange={set('name')} />
           </label>
-          <label>
-            {t('profile.email')}
+          <label className="field">
+            <span className="field-label-text">{t('profile.email')}</span>
             <input type="email" value={form.email} disabled />
           </label>
         </div>
-        <div className="row three">
-          <label>
-            {t('register.phone')}
+
+        <div className="profile-row cols-3">
+          <label className="field">
+            <span className="field-label-text">{t('register.phone')}</span>
             <PhoneInput required value={form.phone} onChange={set('phone')} />
           </label>
-          <label>
-            {t('region.label')}
+          <label className="field">
+            <span className="field-label-text">{t('region.label')}</span>
             <RegionSelect required value={form.region} onChange={set('region')} />
           </label>
-          <label>
-            {t('form.city')} <span className="hint">{t('form.optional')}</span>
+          <label className="field">
+            {/* «կամընտիր»-ը նույն տողում է, որ դաշտը հավասարվի հարևաններին */}
+            <span className="field-label-text">
+              {t('form.city')} <span className="field-optional">({t('form.optional')})</span>
+            </span>
             <input maxLength={80} value={form.city} onChange={set('city')} placeholder={t('form.cityPh')} />
           </label>
         </div>
-      </div>
+      </section>
 
-      <div className="form-section">
-        <p className="form-section-title"><span className="step">2</span> {t('profile.about')}</p>
-        <label>
-          {t('profile.bio')}
-          <textarea rows={4} maxLength={500} value={form.bio} onChange={set('bio')} placeholder={t('profile.bioPh')} />
+      {/* ───── 2. Իմ մասին ───── */}
+      <section className="profile-section" aria-labelledby="profile-about">
+        <div className="profile-section-head">
+          <h3 id="profile-about" className="form-section-title"><span className="step">2</span> {t('profile.about')}</h3>
+        </div>
+
+        <label className="field">
+          <span className="field-label-text">{t('profile.bio')}</span>
+          <textarea maxLength={BIO_MAX} value={form.bio} onChange={set('bio')} placeholder={t('profile.bioPh')} aria-describedby="bio-count" />
+          <span id="bio-count" className="field-count" aria-live="polite">{(form.bio || '').length}/{BIO_MAX}</span>
         </label>
-        <fieldset className="plain-fieldset">
-          <legend className="field-label">{t('profile.skills')}</legend>
-          <div className="cat-picker">
+
+        <fieldset className="field plain-fieldset">
+          <legend className="field-label-text">{t('profile.skills')}</legend>
+          <div className="choice-grid">
             {CATEGORY_KEYS.map((k) => (
-              <label key={k} className={form.skills.includes(k) ? 'cat-option active' : 'cat-option'}>
+              <label key={k} className={form.skills.includes(k) ? 'choice active' : 'choice'}>
                 <input type="checkbox" checked={form.skills.includes(k)} onChange={() => update({ skills: toggle(form.skills, k) })} />
-                <span className="emoji">{CATEGORY_ICONS[k]}</span>
-                {t(`cat.${k}`)}
+                <span className="choice-icon" aria-hidden>{CATEGORY_ICONS[k]}</span>
+                <span className="choice-label">{t(`cat.${k}`)}</span>
               </label>
             ))}
           </div>
         </fieldset>
-      </div>
+      </section>
 
-      <div className="form-section">
-        <p className="form-section-title"><span className="step">3</span> {t('profile.contact')}</p>
-        <p className="hint" style={{ margin: '-8px 0 0' }}>{t('profile.contactHint')}</p>
-        <div className="toggle-chips">
-          {CONTACT_METHODS.map((m) => (
-            <label key={m} className={form.contactMethods.includes(m) ? 'toggle-chip active' : 'toggle-chip'}>
-              <input type="checkbox" checked={form.contactMethods.includes(m)} onChange={() => update({ contactMethods: toggle(form.contactMethods, m) })} />
-              <span aria-hidden>{CONTACT_ICONS[m]}</span> {t(`contact.${m}`)}
-            </label>
-          ))}
+      {/* ───── 3. Կապի եղանակներ ───── */}
+      <section className="profile-section" aria-labelledby="profile-contact">
+        <div className="profile-section-head">
+          <h3 id="profile-contact" className="form-section-title"><span className="step">3</span> {t('profile.contact')}</h3>
+          <p className="section-hint">{t('profile.contactHint')}</p>
         </div>
-      </div>
 
-      <button className="btn btn-primary btn-block" disabled={busy}>
-        {busy ? '...' : saved ? t('profile.saved') : t('profile.save')}
-      </button>
+        <fieldset className="plain-fieldset">
+          <legend className="sr-only">{t('profile.contact')}</legend>
+          <div className="choice-chips">
+            {CONTACT_METHODS.map((m) => (
+              <label key={m} className={form.contactMethods.includes(m) ? 'choice choice-chip active' : 'choice choice-chip'}>
+                <input type="checkbox" checked={form.contactMethods.includes(m)} onChange={() => update({ contactMethods: toggle(form.contactMethods, m) })} />
+                <span className="choice-icon" aria-hidden>{CONTACT_ICONS[m]}</span>
+                <span className="choice-label">{t(`contact.${m}`)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </section>
+
+      {/* բջջայինում՝ էկրանի ներքևում կպչող վահանակ */}
+      <div className="profile-save-bar">
+        <button className="btn btn-primary btn-block profile-save" disabled={busy}>
+          {busy ? (
+            <>
+              <span className="spinner" aria-hidden /> {t('profile.saving')}
+            </>
+          ) : saved ? t('profile.saved') : t('profile.save')}
+        </button>
+      </div>
     </form>
   );
 }

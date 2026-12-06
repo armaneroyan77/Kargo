@@ -535,3 +535,103 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
   .grid { grid-template-columns: 1fr; }
 }
 #main:focus { outline: none; }
+
+/* ───────── պրոֆիլի խմբագրման ձև ─────────
+   Միայն .profile-form-ի ներսում, որ մյուս ձևերը չփոխվեն։
+   Տարածությունների սանդղակ՝ 8 / 16 / 24 / 32px, մեկ radius (12px), մեկ focus ring (նարնջագույն, 2px) */
+.profile-form {
+  --pf-radius: 12px;
+  --pf-field-h: 46px;
+  --pf-ring: 0 0 0 2px var(--primary);
+  max-width: 720px; width: 100%; padding: 32px; gap: 32px;
+}
+.profile-form .back { margin-bottom: -16px; }
+
+/* բաժիններ. 32px + բաժանարար գիծ, ներսում՝ 24px դաշտերի միջև */
+.profile-section { display: flex; flex-direction: column; gap: 24px; padding-top: 32px; border-top: 1px solid var(--border); min-width: 0; }
+.profile-section-head { display: flex; flex-direction: column; gap: 8px; }
+.profile-section-head .form-section-title { font-size: 1.05rem; }
+.section-hint { margin: 0; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+
+/* դաշտեր. 8px պիտակի և դաշտի միջև */
+.profile-form .field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.profile-form .plain-fieldset legend { margin-bottom: 8px; }
+.profile-form .field-label-text { display: block; padding: 0; font-weight: 600; font-size: .9rem; line-height: 1.3; }
+.field-optional { font-weight: 400; font-size: .8rem; color: var(--muted); }
+.field-hint { font-size: .8rem; color: var(--muted); }
+.field-count { align-self: flex-end; margin-top: -4px; font-size: .8rem; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* մեկ տողի բոլոր դաշտերը՝ նույն բարձրությամբ, վերևի եզրերը՝ մեկ գծի վրա */
+.profile-row { display: grid; gap: 16px; align-items: start; }
+.profile-row.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.profile-row.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.profile-form input:not([type='checkbox']):not([type='file']),
+.profile-form select { height: var(--pf-field-h); padding-top: 0; padding-bottom: 0; border-radius: var(--pf-radius); }
+.profile-form textarea { min-height: 100px; resize: vertical; border-radius: var(--pf-radius); }
+.profile-form input:focus, .profile-form select:focus, .profile-form textarea:focus { border-color: var(--primary); box-shadow: var(--pf-ring); }
+.profile-form input:disabled { background: var(--bg-soft); color: var(--muted); cursor: not-allowed; }
+
+/* +374՝ ֆիքսված, չխմբագրվող մաս՝ բարակ բաժանարարով */
+.profile-form .phone-input { height: var(--pf-field-h); border-radius: var(--pf-radius); overflow: hidden; }
+.profile-form .phone-input:focus-within { border-color: var(--primary); box-shadow: var(--pf-ring); }
+.profile-form .phone-prefix {
+  align-self: stretch; display: flex; align-items: center; padding: 0 12px;
+  border-right: 1px solid var(--border); background: var(--bg-soft); user-select: none;
+}
+/* :not()-երը՝ որ ընդհանուր input կանոնից ուժեղ լինի */
+.profile-form .phone-input input:not([type='checkbox']):not([type='file']) { height: calc(var(--pf-field-h) - 2px); padding-left: 12px; border-radius: 0; box-shadow: none; }
+
+/* նկար. կոճակը ուղղահայաց կենտրոնացված է avatar-ի հետ, տակը՝ հուշում */
+.profile-form .avatar-edit { gap: 16px 24px; }
+.profile-form .avatar-edit-actions { gap: 8px; }
+.avatar-edit-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-form .avatar-edit-buttons .btn { border-radius: var(--pf-radius); min-height: 44px; }
+
+/* ընտրության քարտեր (հմտություններ) և chip-եր (կապի եղանակներ)՝ նույն վիճակներով */
+.choice-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 16px; }
+.choice-chips { display: flex; flex-wrap: wrap; gap: 16px; }
+.profile-form .choice {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 16px 8px; border: 1px solid var(--border); border-radius: var(--pf-radius); background: var(--card);
+  text-align: center; font-weight: 500; font-size: .85rem; line-height: 1.3; cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.profile-form .choice-chip { flex-direction: row; min-height: 44px; padding: 0 36px 0 16px; }
+.profile-form .choice input { position: absolute; opacity: 0; pointer-events: none; }
+.profile-form .choice-icon { font-size: 1.5rem; line-height: 1; }
+.profile-form .choice-chip .choice-icon { font-size: 1rem; }
+.profile-form .choice-label { overflow-wrap: anywhere; }
+.profile-form .choice:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); background: var(--bg-soft); }
+.profile-form .choice.active { border-color: var(--primary); background: var(--primary-soft); }
+.profile-form .choice.active::after {
+  content: '✓'; position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--primary); color: #fff; font-size: .7rem; font-weight: 700;
+}
+.profile-form .choice-chip.active::after { top: 50%; right: 10px; transform: translateY(-50%); }
+.profile-form .choice:has(input:focus-visible) { outline: none; box-shadow: var(--pf-ring); }
+
+/* պահպանել */
+.profile-save-bar { display: flex; }
+.profile-save { height: 48px; padding: 0 18px; border-radius: var(--pf-radius); }
+.profile-save:disabled { opacity: .75; cursor: progress; }
+.spinner {
+  width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff; animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 900px) {
+  .choice-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .profile-form { padding: 24px 16px 0; gap: 24px; }
+  .profile-section { padding-top: 24px; }
+  .profile-row.cols-2, .profile-row.cols-3 { grid-template-columns: 1fr; }
+  .choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* կոճակը կպչում է էկրանի ներքևին, որ երբեք չկտրվի */
+  .profile-save-bar {
+    position: sticky; bottom: 0; z-index: 5; margin: 0 -16px; padding: 12px 16px;
+    background: var(--card); box-shadow: 0 -6px 16px -8px rgba(0, 0, 0, .18);
+    border-radius: 0 0 var(--pf-radius) var(--pf-radius);
+  }
+}
