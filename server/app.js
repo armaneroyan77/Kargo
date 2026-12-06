@@ -56,6 +56,8 @@ app.use(express.static(distPath));
 app.get(/^\/(?!api).*/, (req, res) => res.sendFile(path.join(distPath, 'index.html')));
 
 // ---------- սխալների մշակում ----------
+// Express-ը սխալների handler-ը ճանաչում է միայն 4 արգումենտով, ուստի next-ը պետք է մնա
+// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   if (err.type === 'entity.too.large') return res.status(413).json({ error: req.t('invalidAvatar') });
   // Mongoose-ի սխեմայի սխալ (մի սահման, որը վերևում բաց ենք թողել)՝ 400, ոչ թե 500

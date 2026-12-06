@@ -1,0 +1,7 @@
+node_modules
+client/node_modules
+client/dist
+package-lock.json
+client/package-lock.json
+# CSS-ը գրված է կոմպակտ (մեկ տողով կանոններ). Prettier-ը կբացեր ամեն մեկը (~440 տող)
+client/src/styles.css
