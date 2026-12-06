@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import AuthLayout from '../components/AuthLayout.jsx';
 import RegionSelect from '../components/RegionSelect.jsx';
+import PhoneInput from '../components/PhoneInput.jsx';
 import { useI18n } from '../i18n.jsx';
 
 export default function Register() {
@@ -50,7 +51,7 @@ export default function Register() {
       <div className="row">
         <label>
           {t('register.phone')}
-          <input type="tel" autoComplete="tel" required value={form.phone} onChange={set('phone')} placeholder="+374 XX XXXXXX" />
+          <PhoneInput required value={form.phone} onChange={set('phone')} />
         </label>
         <label>
           {t('region.label')}

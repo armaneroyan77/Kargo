@@ -54,7 +54,16 @@ const PAGE_SIZE = 20;
 const visibleFilter = () => ({ status: 'active', expiresAt: { $gt: new Date() } });
 // մարզը ցուցակից է, իսկ եթե չի նշված՝ գուշակում ենք բնակավայրից
 const pickRegion = (region, city) => (REGIONS.includes(region) ? region : guessRegion(city));
-const PHONE_RE = /^\+?[\d\s()-]{6,20}$/;
+// Հայկական հեռախոսահամար. +374 և 8 թիվ (կամ 0-ով սկսվող 9 թիվ)։
+// Վերադարձնում է միասնական ձևաչափ՝ «+374 XX XXXXXX», կամ null, եթե համարը սխալ է
+function normalizePhone(raw) {
+  const value = String(raw || '').trim();
+  if (!/^\+?[\d\s()-]+$/.test(value)) return null; // տառեր և այլ նշաններ չեն թույլատրվում
+  const digits = value.replace(/\D/g, '');
+  const m = digits.match(/^(?:00374|374|0)?([1-9]\d{7})$/);
+  if (!m) return null;
+  return `+374 ${m[1].slice(0, 2)} ${m[1].slice(2)}`;
+}
 const AVATAR_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const MAX_AVATAR_LENGTH = 300 * 1024;
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
@@ -71,7 +80,8 @@ function validateProfile(body) {
   };
   if (!data.name) return { error: 'nameRequired' };
   if (!data.phone) return { error: 'phoneRequired' };
-  if (!PHONE_RE.test(data.phone)) return { error: 'invalidPhone' };
+  data.phone = normalizePhone(data.phone);
+  if (!data.phone) return { error: 'invalidPhone' };
   data.region = pickRegion(body.region, data.city);
   if (!data.region) return { error: 'regionRequired' };
   if (body.avatar !== undefined) {
@@ -111,7 +121,8 @@ function validateListing(body) {
   data.region = pickRegion(body.region, data.city);
   if (!data.region) return { error: 'regionRequired' };
   if (!data.phone) return { error: 'phoneRequired' };
-  if (!PHONE_RE.test(data.phone)) return { error: 'invalidPhone' };
+  data.phone = normalizePhone(data.phone);
+  if (!data.phone) return { error: 'invalidPhone' };
   if (data.price !== undefined && (Number.isNaN(data.price) || data.price < 0))
     return { error: 'invalidPrice' };
   return { data };

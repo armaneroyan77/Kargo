@@ -5,6 +5,7 @@ import { useAuth } from '../auth.jsx';
 import { useI18n } from '../i18n.jsx';
 import Avatar from '../components/Avatar.jsx';
 import RegionSelect from '../components/RegionSelect.jsx';
+import PhoneInput from '../components/PhoneInput.jsx';
 import { CONTACT_ICONS, CONTACT_METHODS } from '../contact.js';
 
 const AVATAR_SIZE = 256;
@@ -136,7 +137,7 @@ export default function Profile() {
         <div className="row three">
           <label>
             {t('register.phone')}
-            <input required type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="+374 XX XXXXXX" />
+            <PhoneInput required value={form.phone} onChange={set('phone')} />
           </label>
           <label>
             {t('region.label')}

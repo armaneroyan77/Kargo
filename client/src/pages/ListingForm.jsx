@@ -4,6 +4,7 @@ import { api, CATEGORY_ICONS, CATEGORY_KEYS, TYPE_KEYS } from '../api.js';
 import { useI18n } from '../i18n.jsx';
 import { useAuth } from '../auth.jsx';
 import RegionSelect from '../components/RegionSelect.jsx';
+import PhoneInput from '../components/PhoneInput.jsx';
 
 const EMPTY = { type: 'need', category: 'labor', title: '', description: '', price: '', region: '', city: '', phone: '' };
 
@@ -137,7 +138,7 @@ export default function ListingForm() {
         </label>
         <label>
           {t('form.phone')}
-          <input required type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="+374 XX XXXXXX" />
+          <PhoneInput required value={form.phone} onChange={set('phone')} />
         </label>
       </div>
       <div className="row">
