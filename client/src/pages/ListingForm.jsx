@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api, CATEGORY_ICONS, CATEGORY_KEYS, TYPE_KEYS } from '../api.js';
 import { useI18n } from '../i18n.jsx';
+import BackButton from '../components/BackButton.jsx';
 import { useAuth } from '../auth.jsx';
 import RegionSelect from '../components/RegionSelect.jsx';
 import PhoneInput from '../components/PhoneInput.jsx';
@@ -74,7 +75,8 @@ export default function ListingForm() {
       const saved = id
         ? await api(`/listings/${id}`, { method: 'PUT', body: form })
         : await api('/listings', { method: 'POST', body: form });
-      navigate(`/listings/${saved._id}`);
+      // replace՝ որ «Հետ»-ը նորից ձևը չբացի
+      navigate(`/listings/${saved._id}`, { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -84,6 +86,7 @@ export default function ListingForm() {
 
   return (
     <form className="form" onSubmit={submit}>
+      {id ? <BackButton fallback={`/listings/${id}`} label={t('form.cancel')} /> : <BackButton fallback="/" />}
       <div className="form-head">
         <div className="icon-badge">{id ? '✏️' : '📝'}</div>
         <h2>{id ? t('form.editTitle') : t('form.newTitle')}</h2>

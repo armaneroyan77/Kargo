@@ -5,6 +5,7 @@ import { StatusBadge } from '../components/ListingCard.jsx';
 import Avatar from '../components/Avatar.jsx';
 import { CONTACT_ICONS, contactLink } from '../contact.js';
 import { useI18n } from '../i18n.jsx';
+import BackButton from '../components/BackButton.jsx';
 import { useAuth } from '../auth.jsx';
 
 export default function ListingDetail() {
@@ -50,7 +51,7 @@ export default function ListingDetail() {
     if (!confirm(t('detail.confirmDelete'))) return;
     try {
       await api(`/listings/${id}`, { method: 'DELETE' });
-      navigate('/my');
+      navigate('/my', { replace: true }); // ջնջված էջին «Հետ»-ով չվերադառնալու համար
     } catch (e) {
       setError(e.message);
     }
@@ -78,7 +79,7 @@ export default function ListingDetail() {
 
   return (
     <>
-      <Link to="/" className="back">{t('detail.back')}</Link>
+      <BackButton fallback="/" />
 
       <div className="detail">
         <div>

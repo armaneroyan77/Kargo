@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api, CATEGORY_ICONS, CATEGORY_KEYS } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { useI18n } from '../i18n.jsx';
+import BackButton from '../components/BackButton.jsx';
 import Avatar from '../components/Avatar.jsx';
 import RegionSelect from '../components/RegionSelect.jsx';
 import PhoneInput from '../components/PhoneInput.jsx';
@@ -101,6 +102,7 @@ export default function Profile() {
 
   return (
     <form className="form" onSubmit={submit}>
+      <BackButton fallback="/" />
       <div className="form-head">
         <div className="icon-badge">👤</div>
         <h2>{t('profile.title')}</h2>

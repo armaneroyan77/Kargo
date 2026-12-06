@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { api, CATEGORY_ICONS, CATEGORY_KEYS, TYPE_KEYS } from '../api.js';
 import { Rich, useI18n } from '../i18n.jsx';
 import ListingCard, { CardSkeleton } from '../components/ListingCard.jsx';
@@ -7,10 +8,25 @@ import RegionSelect from '../components/RegionSelect.jsx';
 const EMPTY_FILTERS = { q: '', type: '', category: '', region: '' };
 const toParams = (filters, page) =>
   new URLSearchParams([...Object.entries(filters).filter(([, v]) => v), ['page', String(page)]]);
+// ֆիլտրերը կարդում ենք URL-ից (?q=&type=&category=&region=), որ «Հետ»-ով վերադառնալիս պահպանվեն
+const readFilters = (params) =>
+  Object.fromEntries(Object.keys(EMPTY_FILTERS).map((k) => [k, params.get(k) || '']));
 
 export default function Home() {
   const { t } = useI18n();
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filters = readFilters(searchParams);
+  // effect-ի համար՝ կայուն արժեք (filters օբյեկտը ամեն render-ի նորն է)
+  const filtersKey = toParams(filters, 1).toString();
+  // URL-ը թարմացնում ենք replace-ով, որ ամեն տառ պատմության մեջ նոր քայլ չդառնա
+  const setFilters = (update) =>
+    setSearchParams(
+      (prev) => {
+        const next = typeof update === 'function' ? update(readFilters(prev)) : update;
+        return new URLSearchParams(Object.entries(next).filter(([, v]) => v));
+      },
+      { replace: true }
+    );
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -40,7 +56,7 @@ export default function Home() {
       stale = true;
       clearTimeout(timer);
     };
-  }, [filters]);
+  }, [filtersKey]);
 
   const loadMore = async () => {
     setLoadingMore(true);

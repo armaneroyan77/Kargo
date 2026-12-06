@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api, CATEGORY_ICONS } from '../api.js';
 import { useI18n } from '../i18n.jsx';
+import BackButton from '../components/BackButton.jsx';
 import Avatar from '../components/Avatar.jsx';
 import ListingCard from '../components/ListingCard.jsx';
 import { CONTACT_ICONS } from '../contact.js';
@@ -26,6 +27,7 @@ export default function UserProfile() {
 
   return (
     <>
+      <BackButton fallback="/" />
       <section className="panel profile-card">
         <Avatar name={user.name} src={user.avatar} size="xl" />
         <div className="profile-info">

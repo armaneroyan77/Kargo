@@ -132,6 +132,8 @@ const dict = {
     'my.addFirst': 'Ավելացնել առաջինը',
 
     'nav.profile': 'Իմ պրոֆիլը',
+    'nav.back': '← Հետ',
+    'form.cancel': '← Չեղարկել',
     'register.phone': 'Հեռախոս',
     'register.city': 'Քաղաք',
     'register.cityPh': 'Երևան',
@@ -337,6 +339,8 @@ const dict = {
     'my.addFirst': 'Add your first',
 
     'nav.profile': 'My profile',
+    'nav.back': '← Back',
+    'form.cancel': '← Cancel',
     'register.phone': 'Phone',
     'register.city': 'City',
     'register.cityPh': 'Yerevan',
@@ -542,6 +546,8 @@ const dict = {
     'my.addFirst': 'Добавить первое',
 
     'nav.profile': 'Мой профиль',
+    'nav.back': '← Назад',
+    'form.cancel': '← Отмена',
     'register.phone': 'Телефон',
     'register.city': 'Город',
     'register.cityPh': 'Ереван',
