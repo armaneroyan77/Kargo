@@ -11,6 +11,8 @@ const DAY = 24 * 60 * 60 * 1000;
 
 // active | closed | expired, և քանի օր է մնացել
 export function listingState(listing) {
+  // մոդերատորը թաքցրել է կամ տերը արգելափակված է
+  if (listing.hidden || listing.ownerBanned) return { state: 'hidden', daysLeft: 0 };
   if (listing.status === 'closed') return { state: 'closed', daysLeft: 0 };
   const left = listing.expiresAt ? Math.ceil((new Date(listing.expiresAt) - Date.now()) / DAY) : 30;
   return left > 0 ? { state: 'active', daysLeft: left } : { state: 'expired', daysLeft: 0 };

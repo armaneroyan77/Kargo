@@ -13,10 +13,17 @@ import UserProfile from './pages/UserProfile.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
 import UserMenu from './components/UserMenu.jsx';
+import AdminReports from './pages/AdminReports.jsx';
 
 function RequireAuth({ children }) {
   const { user } = useAuth();
   return user ? children : <Navigate to="/login" replace />;
+}
+
+// միայն UI-ի համար. իրական ստուգումը սերվերում է (adminOnly)
+function RequireAdmin({ children }) {
+  const { user } = useAuth();
+  return user?.isAdmin ? children : <Navigate to="/" replace />;
 }
 
 function Logo() {
@@ -61,6 +68,7 @@ export default function App() {
           <Route path="/my" element={<RequireAuth><MyListings /></RequireAuth>} />
           <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
           <Route path="/users/:id" element={<UserProfile />} />
+          <Route path="/admin/reports" element={<RequireAdmin><AdminReports /></RequireAdmin>} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route

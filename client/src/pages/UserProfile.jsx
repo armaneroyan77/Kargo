@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api, CATEGORY_ICONS } from '../api.js';
 import { useI18n } from '../i18n.jsx';
+import { useAuth } from '../auth.jsx';
+import ReportButton from '../components/ReportButton.jsx';
 import BackButton from '../components/BackButton.jsx';
 import Avatar from '../components/Avatar.jsx';
 import ListingCard from '../components/ListingCard.jsx';
@@ -10,6 +12,7 @@ import { CONTACT_ICONS } from '../contact.js';
 export default function UserProfile() {
   const { id } = useParams();
   const { t, locale, place } = useI18n();
+  const { user: me } = useAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
@@ -37,6 +40,11 @@ export default function UserProfile() {
             {user.createdAt && <span className="meta">🗓 {t('user.memberSince', { date: since })}</span>}
           </div>
           {user.bio && <p className="pre profile-bio">{user.bio}</p>}
+          {me?.id !== user.id && (
+            <div>
+              <ReportButton targetType="user" targetId={user.id} />
+            </div>
+          )}
 
           {user.skills.length > 0 && (
             <div className="profile-row">

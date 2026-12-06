@@ -7,6 +7,7 @@ import { CONTACT_ICONS, contactLink } from '../contact.js';
 import { useI18n } from '../i18n.jsx';
 import BackButton from '../components/BackButton.jsx';
 import { useAuth } from '../auth.jsx';
+import ReportButton from '../components/ReportButton.jsx';
 
 export default function ListingDetail() {
   const { id } = useParams();
@@ -86,8 +87,8 @@ export default function ListingDetail() {
           <article className="panel detail-main">
             {inactive && (
               <div className={`state-banner state-${state}`} role="status">
-                {state === 'closed' ? '✅ ' + t('detail.closedBanner') : '⏳ ' + t('detail.expiredBanner')}
-                {isOwner && <span className="state-banner-sub">{t('detail.ownerHidden')}</span>}
+                {state === 'hidden' ? '🚫 ' + t('detail.hiddenBanner') : state === 'closed' ? '✅ ' + t('detail.closedBanner') : '⏳ ' + t('detail.expiredBanner')}
+                {isOwner && state !== 'hidden' && <span className="state-banner-sub">{t('detail.ownerHidden')}</span>}
               </div>
             )}
             <div className="card-top">
@@ -176,7 +177,14 @@ export default function ListingDetail() {
             </Link>
           </div>
 
-          {isOwner && (
+          {!isOwner && (
+            <div className="report-row">
+              <ReportButton targetType="listing" targetId={listing._id} />
+            </div>
+          )}
+
+          {/* թաքցվածը տերը չի կարող նորից ակտիվացնել. միայն մոդերատորը */}
+          {isOwner && state !== 'hidden' && (
             <div className="panel status-panel">
               <div className="status-row">
                 <StatusBadge listing={listing} />

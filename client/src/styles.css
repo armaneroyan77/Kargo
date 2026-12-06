@@ -445,6 +445,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .status-active { background: var(--offer-soft); color: var(--offer); }
 .status-closed { background: var(--bg-soft); color: var(--muted); }
 .status-expired { background: var(--danger-soft); color: var(--danger); }
+.status-hidden { background: var(--danger-soft); color: var(--danger); }
+.admin-table .status-hidden { margin-left: 6px; }
+.state-hidden { background: var(--danger-soft); color: var(--danger); }
 .status-days { font-weight: 500; }
 .card-inactive { opacity: .72; }
 .card-inactive:hover { opacity: 1; }
@@ -635,3 +638,34 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
     border-radius: 0 0 var(--pf-radius) var(--pf-radius);
   }
 }
+
+/* ───────── բողոքներ ───────── */
+.report-row { display: flex; justify-content: center; }
+.report-btn { font-size: .85rem; }
+.report-btn:disabled { cursor: default; color: var(--muted); }
+.report-dialog {
+  width: min(460px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--border); border-radius: 16px;
+  background: var(--card); color: var(--text); box-shadow: var(--shadow-lg);
+}
+.report-dialog::backdrop { background: rgba(0, 0, 0, .45); }
+.report-body { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+.report-body h3 { margin: 0; font-size: 1.15rem; }
+.report-reasons { display: flex; flex-direction: column; gap: 4px; }
+.report-reason { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; border-radius: 10px; cursor: pointer; }
+.report-reason:hover { background: var(--bg-soft); }
+.report-reason input { width: auto; accent-color: var(--primary); }
+.report-comment { display: flex; flex-direction: column; gap: 8px; font-weight: 600; font-size: .9rem; }
+.report-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ───────── admin ───────── */
+.admin-h2 { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; margin: 28px 0 12px; }
+.admin-table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.admin-table th, .admin-table td { padding: 12px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+.admin-table tr:last-child td { border-bottom: 0; }
+.admin-table th { font-size: .8rem; color: var(--muted); font-weight: 600; background: var(--bg-soft); }
+.admin-type { display: block; font-size: .75rem; color: var(--muted); }
+.admin-comment { color: var(--muted); font-size: .82rem; font-style: italic; margin-top: 4px; overflow-wrap: anywhere; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-actions .btn { padding: 6px 12px; font-size: .82rem; min-height: 36px; }
+.nowrap { white-space: nowrap; }

@@ -74,8 +74,13 @@ export default function UserMenu() {
           <Link ref={(el) => (itemRefs.current[1] = el)} to="/my" role="menuitem" className="user-menu-item" onClick={close}>
             {t('nav.myListings')}
           </Link>
+          {user.isAdmin && (
+            <Link ref={(el) => (itemRefs.current[2] = el)} to="/admin/reports" role="menuitem" className="user-menu-item" onClick={close}>
+              {t('nav.admin')}
+            </Link>
+          )}
           <div className="user-menu-sep" role="separator" />
-          <button ref={(el) => (itemRefs.current[2] = el)} type="button" role="menuitem" className="user-menu-item danger" onClick={doLogout}>
+          <button ref={(el) => (itemRefs.current[3] = el)} type="button" role="menuitem" className="user-menu-item danger" onClick={doLogout}>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
