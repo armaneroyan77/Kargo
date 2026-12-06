@@ -109,8 +109,6 @@ const dict = {
     'login.sub': 'Մուտք գործեք ձեր հաշիվ',
     'login.password': 'Գաղտնաբառ',
     'login.submit': 'Մուտք գործել',
-    'login.or': 'կամ',
-    'login.demo': 'Փորձել demo հաշվով',
     'login.noAccount': 'Հաշիվ չունե՞ք։',
     'login.register': 'Գրանցվել',
 
@@ -362,8 +360,6 @@ const dict = {
     'login.sub': 'Log in to your account',
     'login.password': 'Password',
     'login.submit': 'Log in',
-    'login.or': 'or',
-    'login.demo': 'Try the demo account',
     'login.noAccount': "Don't have an account?",
     'login.register': 'Sign up',
 
@@ -615,8 +611,6 @@ const dict = {
     'login.sub': 'Войдите в свой аккаунт',
     'login.password': 'Пароль',
     'login.submit': 'Войти',
-    'login.or': 'или',
-    'login.demo': 'Войти в демо-аккаунт',
     'login.noAccount': 'Нет аккаунта?',
     'login.register': 'Зарегистрироваться',
 

@@ -375,9 +375,6 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .auth .form-head .icon-badge { margin: 0 0 14px; }
 .form-foot { text-align: center; margin: 0; }
 .form-foot a { color: var(--primary); font-weight: 600; }
-/* «կամ» բաժանարար մուտքի և demo կոճակների միջև */
-.or-sep { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .85rem; }
-.or-sep::before, .or-sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 .forgot-link { align-self: flex-end; margin-top: -8px; font-size: .85rem; font-weight: 600; color: var(--primary); }
 .notice { background: var(--offer-soft); color: var(--offer); padding: 14px 16px; border-radius: var(--radius-sm); font-weight: 500; line-height: 1.5; }
 .text-link { color: var(--primary); font-weight: 600; }

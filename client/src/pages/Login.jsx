@@ -31,17 +31,6 @@ export default function Login() {
     doLogin(form);
   };
 
-  // demo հաշվով մուտք մեկ սեղմումով (տվյալները նույնն են, ինչ seed.js-ում)։
-  // Միայն dev ռեժիմում. production build-ում import.meta.env.DEV-ը false է,
-  // և այս ճյուղը (տվյալների հետ միասին) ամբողջությամբ դուրս է մնում bundle-ից
-  const demoLogin = import.meta.env.DEV
-    ? () => {
-        const demo = { email: 'demo@kargo.am', password: 'demo123' };
-        setForm(demo);
-        doLogin(demo);
-      }
-    : null;
-
   return (
     <AuthLayout title={t('login.sideTitle')} subtitle={t('login.sideSub')}>
     <form className="form" onSubmit={submit}>
@@ -61,12 +50,6 @@ export default function Login() {
       </label>
       <Link to="/forgot-password" className="forgot-link">{t('login.forgot')}</Link>
       <button className="btn btn-primary btn-block" disabled={busy}>{busy ? '...' : t('login.submit')}</button>
-      {import.meta.env.DEV && (
-        <>
-          <div className="or-sep"><span>{t('login.or')}</span></div>
-          <button type="button" className="btn btn-block" onClick={demoLogin} disabled={busy}>{t('login.demo')}</button>
-        </>
-      )}
       <p className="muted small form-foot">
         {t('login.noAccount')} <Link to="/register">{t('login.register')}</Link>
       </p>
