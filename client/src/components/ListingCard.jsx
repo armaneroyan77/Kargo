@@ -36,8 +36,8 @@ export default function ListingCard({ listing, index = 0, showStatus = false }) 
       <div className="card-bottom">
         <span className="card-price">{formatPrice(listing.price)}</span>
         <span className="card-meta">
-          {where && <span>📍 {where}</span>}
-          <span>{formatDate(listing.createdAt)}</span>
+          {where && <span className="card-place" title={where}>📍 {where}</span>}
+          <span className="card-date">{formatDate(listing.createdAt)}</span>
         </span>
       </div>
     </Link>

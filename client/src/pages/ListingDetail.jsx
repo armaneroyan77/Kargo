@@ -133,7 +133,7 @@ export default function ListingDetail() {
               <p className="muted">{t('detail.commentsClosed')}</p>
             ) : user ? (
               <form onSubmit={addComment} className="comment-form">
-                <textarea aria-label={t('detail.comment')} rows={3} required value={text} onChange={(e) => setText(e.target.value)} placeholder={t('detail.commentPlaceholder')} />
+                <textarea aria-label={t('detail.comment')} rows={3} required maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('detail.commentPlaceholder')} />
                 <button className="btn btn-primary">{t('detail.send')}</button>
               </form>
             ) : (

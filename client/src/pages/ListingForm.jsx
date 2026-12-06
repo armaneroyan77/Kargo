@@ -8,6 +8,14 @@ import PhoneInput from '../components/PhoneInput.jsx';
 
 const EMPTY = { type: 'need', category: 'labor', title: '', description: '', price: '', region: '', city: '', phone: '' };
 
+// սահմանները նույնն են, ինչ server/models.js-ի LIMITS-ում
+const MAX_PRICE = 10000000;
+const MAX_DESCRIPTION = 2000;
+// գնի դաշտում չթողնել գրել e/E (1e400), +/- և տասնորդական կետ
+const blockPriceKeys = (e) => {
+  if (['e', 'E', '+', '-', '.', ','].includes(e.key)) e.preventDefault();
+};
+
 const TYPE_INFO = {
   need: { emoji: '🙋', sub: 'form.needSub' },
   offer: { emoji: '💪', sub: 'form.offerSub' },
@@ -124,8 +132,9 @@ export default function ListingForm() {
       </label>
       <label>
         {t('form.description')}
-        <textarea rows={5} maxLength={2000} value={form.description} onChange={set('description')}
+        <textarea rows={5} maxLength={MAX_DESCRIPTION} value={form.description} onChange={set('description')}
           placeholder={t('form.descriptionPh')} />
+        <span className="hint char-count" aria-live="polite">{form.description.length} / {MAX_DESCRIPTION}</span>
       </label>
       </div>
 
@@ -134,7 +143,8 @@ export default function ListingForm() {
       <div className="row">
         <label>
           {t('form.price')} <span className="hint">{t('form.priceHint')}</span>
-          <input type="number" min={0} value={form.price} onChange={set('price')} placeholder={t('price.negotiable')} />
+          <input type="number" inputMode="numeric" min={0} max={MAX_PRICE} step={1} value={form.price} onChange={set('price')}
+            onKeyDown={blockPriceKeys} placeholder={t('price.negotiable')} />
         </label>
         <label>
           {t('form.phone')}

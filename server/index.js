@@ -5,7 +5,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const { User, Listing, Comment, CATEGORIES, TYPES, CONTACT_METHODS, REGIONS, listingExpiry } = require('./models');
+const { User, Listing, Comment, CATEGORIES, TYPES, CONTACT_METHODS, REGIONS, LIMITS, listingExpiry } = require('./models');
 const { searchFilter, searchKeyFor, guessRegion } = require('./search');
 const { sendMail } = require('./mailer');
 const { i18n } = require('./messages');
@@ -25,7 +25,6 @@ const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).cat
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_EMAIL_LENGTH = 254;
-const MAX_NAME_LENGTH = 60;
 // Գաղտնաբառի ստուգում։ bcrypt-ը օգտագործում է միայն առաջին 72 բայթը, ուստի ավելի երկարը չենք ընդունում
 function passwordError(password) {
   if (typeof password !== 'string' || password.length < 6) return 'passwordTooShort';
@@ -61,6 +60,7 @@ const profileView = (user) => ({
   createdAt: user.createdAt,
 });
 const PAGE_SIZE = 20;
+const MAX_PRICE = LIMITS.price; // 10 000 000 ֏
 // հանրային ցուցակներում երևում են միայն ակտիվ և չժամկետանցված հայտարարությունները
 const visibleFilter = () => ({ status: 'active', expiresAt: { $gt: new Date() } });
 // մարզը ցուցակից է, իսկ եթե չի նշված՝ գուշակում ենք բնակավայրից
@@ -84,13 +84,13 @@ function validateProfile(body) {
   const data = {
     name: str(body.name),
     phone: str(body.phone),
-    city: str(body.city).slice(0, 80),
-    bio: str(body.bio).slice(0, 500),
+    city: str(body.city).slice(0, LIMITS.city),
+    bio: str(body.bio).slice(0, LIMITS.bio),
     skills: [...new Set([].concat(body.skills || []))].filter((s) => CATEGORIES.includes(s)),
     contactMethods: [...new Set([].concat(body.contactMethods || []))].filter((m) => CONTACT_METHODS.includes(m)),
   };
   if (!data.name) return { error: 'nameRequired' };
-  if (data.name.length > MAX_NAME_LENGTH) return { error: 'nameTooLong' };
+  if (data.name.length > LIMITS.name) return { error: 'nameTooLong' };
   if (!data.phone) return { error: 'phoneRequired' };
   data.phone = normalizePhone(data.phone);
   if (!data.phone) return { error: 'invalidPhone' };
@@ -116,27 +116,40 @@ function auth(req, res, next) {
   }
 }
 
+// Գինը. դատարկ՝ պայմանագրային (undefined), թիվ կամ թվային տող՝ Number, այլ տիպ՝ NaN
+function parsePrice(value) {
+  if (value == null || (typeof value === 'string' && !value.trim())) return undefined;
+  if (typeof value !== 'number' && typeof value !== 'string') return NaN;
+  return Number(value);
+}
+
 // սխալի դեպքում վերադարձնում է թարգմանության բանալին
 function validateListing(body) {
   const data = {
     type: body.type,
     category: body.category,
-    title: (body.title || '').trim(),
-    description: (body.description || '').trim(),
-    city: (body.city || '').trim().slice(0, 80),
-    phone: (body.phone || '').trim(),
-    price: body.price === '' || body.price == null ? undefined : Number(body.price),
+    title: str(body.title),
+    description: str(body.description),
+    city: str(body.city).slice(0, LIMITS.city),
+    phone: str(body.phone),
+    price: parsePrice(body.price),
   };
   if (!TYPES.includes(data.type)) return { error: 'chooseType' };
   if (!CATEGORIES.includes(data.category)) return { error: 'chooseCategory' };
-  if (data.title.length < 3) return { error: 'titleTooShort' };
+  if (data.title.length < LIMITS.titleMin) return { error: 'titleTooShort' };
+  if (data.title.length > LIMITS.title) return { error: 'titleTooLong' };
+  if (data.description.length > LIMITS.description) return { error: 'descriptionTooLong' };
   data.region = pickRegion(body.region, data.city);
   if (!data.region) return { error: 'regionRequired' };
   if (!data.phone) return { error: 'phoneRequired' };
   data.phone = normalizePhone(data.phone);
   if (!data.phone) return { error: 'invalidPhone' };
-  if (data.price !== undefined && (Number.isNaN(data.price) || data.price < 0))
-    return { error: 'invalidPrice' };
+  if (data.price !== undefined) {
+    // ամբողջ, վերջավոր, ոչ բացասական թիվ («1e400»-ը Infinity է, 0.5-ը ամբողջ չէ)
+    if (!Number.isFinite(data.price) || !Number.isInteger(data.price) || data.price < 0)
+      return { error: 'invalidPrice' };
+    if (data.price > MAX_PRICE) return { error: 'priceTooHigh' };
+  }
   return { data };
 }
 
@@ -400,8 +413,9 @@ app.post(
   '/api/listings/:id/comments',
   auth,
   wrap(async (req, res) => {
-    const body = (req.body.body || '').trim();
+    const body = str(req.body.body);
     if (!body) return res.status(400).json({ error: req.t('emptyComment') });
+    if (body.length > LIMITS.comment) return res.status(400).json({ error: req.t('commentTooLong') });
     const listing = mongoose.isValidObjectId(req.params.id) ? await Listing.findById(req.params.id) : null;
     if (!listing) return res.status(404).json({ error: req.t('listingNotFound') });
     // փակված կամ ժամկետանց հայտարարությանը մեկնաբանել չի կարելի
@@ -445,6 +459,8 @@ app.get(/^\/(?!api).*/, (req, res) => res.sendFile(path.join(distPath, 'index.ht
 // ---------- սխալների մշակում ----------
 app.use((err, req, res, next) => {
   if (err.type === 'entity.too.large') return res.status(413).json({ error: req.t('invalidAvatar') });
+  // Mongoose-ի սխեմայի սխալ (մի սահման, որը վերևում բաց ենք թողել)՝ 400, ոչ թե 500
+  if (err.name === 'ValidationError') return res.status(400).json({ error: req.t('invalidData') });
   console.error(err);
   res.status(500).json({ error: req.t('serverError') });
 });
