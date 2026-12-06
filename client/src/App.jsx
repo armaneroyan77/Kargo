@@ -1,4 +1,4 @@
-import { Link, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
+import { Link, Navigate, NavLink, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
 import { useI18n } from './i18n.jsx';
 import LangSwitcher from './components/LangSwitcher.jsx';
@@ -12,7 +12,7 @@ import Profile from './pages/Profile.jsx';
 import UserProfile from './pages/UserProfile.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
-import Avatar from './components/Avatar.jsx';
+import UserMenu from './components/UserMenu.jsx';
 
 function RequireAuth({ children }) {
   const { user } = useAuth();
@@ -29,9 +29,8 @@ function Logo() {
 }
 
 export default function App() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { t } = useI18n();
-  const navigate = useNavigate();
 
   return (
     <>
@@ -50,22 +49,7 @@ export default function App() {
                 <NavLink to="/new" className="btn btn-primary" aria-label={t('nav.newListing')}>
                   + <span className="hide-sm">{t('nav.listing')}</span>
                 </NavLink>
-                <div className="user-pill">
-                  <Link to="/profile" className="user-pill-link" title={t('nav.profile')} aria-label={t('nav.profile')}>
-                    <span className="name">{user.name}</span>
-                    <Avatar name={user.name} src={user.avatar} size="sm" />
-                  </Link>
-                  <button
-                    className="icon-btn"
-                    title={t('nav.logout')} aria-label={t('nav.logout')}
-                    onClick={() => {
-                      logout();
-                      navigate('/');
-                    }}
-                  >
-                    ⎋
-                  </button>
-                </div>
+                <UserMenu />
               </>
             ) : (
               <NavLink to="/login" className="btn btn-primary">{t('nav.login')}</NavLink>

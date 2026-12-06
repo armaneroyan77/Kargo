@@ -13,18 +13,29 @@ export default function Login() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const doLogin = async (body) => {
     setBusy(true);
     setError('');
     try {
-      login(await api('/login', { method: 'POST', body: form }));
+      login(await api('/login', { method: 'POST', body }));
       navigate('/');
     } catch (err) {
       setError(err.message);
     } finally {
       setBusy(false);
     }
+  };
+
+  const submit = (e) => {
+    e.preventDefault();
+    doLogin(form);
+  };
+
+  // demo հաշվով մուտք մեկ սեղմումով (տվյալները նույնն են, ինչ seed.js-ում)
+  const demoLogin = () => {
+    const demo = { email: 'demo@kargo.am', password: 'demo123' };
+    setForm(demo);
+    doLogin(demo);
   };
 
   return (
@@ -46,7 +57,8 @@ export default function Login() {
       </label>
       <Link to="/forgot-password" className="forgot-link">{t('login.forgot')}</Link>
       <button className="btn btn-primary btn-block" disabled={busy}>{busy ? '...' : t('login.submit')}</button>
-      <div className="demo-hint">Demo: <code>demo@kargo.am</code> / <code>demo123</code></div>
+      <div className="or-sep"><span>{t('login.or')}</span></div>
+      <button type="button" className="btn btn-block" onClick={demoLogin} disabled={busy}>{t('login.demo')}</button>
       <p className="muted small form-foot">
         {t('login.noAccount')} <Link to="/register">{t('login.register')}</Link>
       </p>
