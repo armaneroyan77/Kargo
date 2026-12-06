@@ -2,6 +2,7 @@ require('dotenv').config();
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -26,8 +27,39 @@ const SUPPORT_CONTACT = (process.env.SUPPORT_CONTACT || '').trim();
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const app = express();
+// Render-ում հավելվածը proxy-ի հետևում է. 1՝ որ req.ip-ն լինի իրական client-ի IP-ն, ոչ թե proxy-ինը
+app.set('trust proxy', 1);
 app.use(i18n);
 app.use(express.json({ limit: '1mb' })); // avatar-ի համար
+
+// ---------- brute-force-ի դեմ սահմանաչափեր (ըստ IP-ի) ----------
+const MIN_MS = 60 * 1000;
+const limiter = (max, windowMs) =>
+  rateLimit({
+    windowMs,
+    limit: max,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    // նույն { error } ձևը, ինչ մնացած սխալներինը, թարգմանված
+    handler: (req, res, next, options) => res.status(options.statusCode).json({ error: req.t('tooManyRequests') }),
+  });
+const LIMITED_PATHS = ['/login', '/register', '/forgot-password', '/reset-password'];
+app.post('/api/login', limiter(envInt('RATE_LIMIT_LOGIN', 10), 15 * MIN_MS));
+app.post('/api/register', limiter(envInt('RATE_LIMIT_REGISTER', 5), 60 * MIN_MS));
+app.post('/api/forgot-password', limiter(envInt('RATE_LIMIT_PASSWORD_RESET', 5), 60 * MIN_MS));
+app.post('/api/reset-password', limiter(envInt('RATE_LIMIT_PASSWORD_RESET', 5), 60 * MIN_MS));
+// մնացած բոլոր /api հարցումները՝ մեծ, ընդհանուր սահմանաչափ (վերևի ուղիները այստեղ չեն հաշվվում)
+app.use(
+  '/api',
+  rateLimit({
+    windowMs: 15 * MIN_MS,
+    limit: envInt('RATE_LIMIT_API', 300),
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    skip: (req) => req.method === 'POST' && LIMITED_PATHS.includes(req.path),
+    handler: (req, res, next, options) => res.status(options.statusCode).json({ error: req.t('tooManyRequests') }),
+  })
+);
 
 // ---------- օգնական ֆունկցիաներ ----------
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
