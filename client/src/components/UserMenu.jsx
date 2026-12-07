@@ -31,12 +31,23 @@ export default function UserMenu() {
     const items = itemRefs.current.filter(Boolean);
     const i = items.indexOf(document.activeElement);
     const focus = (n) => items[(n + items.length) % items.length].focus();
-    if (e.key === 'ArrowDown') { e.preventDefault(); focus(i + 1); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); focus(i - 1); }
-    else if (e.key === 'Home') { e.preventDefault(); focus(0); }
-    else if (e.key === 'End') { e.preventDefault(); focus(items.length - 1); }
-    else if (e.key === 'Escape') { e.preventDefault(); close(); buttonRef.current.focus(); }
-    else if (e.key === 'Tab') close();
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      focus(i + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      focus(i - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      focus(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      focus(items.length - 1);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+      buttonRef.current.focus();
+    } else if (e.key === 'Tab') close();
   };
 
   const doLogout = () => {
@@ -56,13 +67,23 @@ export default function UserMenu() {
         aria-label={user.name}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); }
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setOpen(true);
+          }
         }}
       >
         <Avatar name={user.name} src={user.avatar} size="sm" />
         <span className="name">{user.name}</span>
         <svg className="lang-caret" viewBox="0 0 10 6" aria-hidden>
-          <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M1 1l4 4 4-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </button>
 
@@ -75,14 +96,33 @@ export default function UserMenu() {
             {t('nav.myListings')}
           </Link>
           {user.isAdmin && (
-            <Link ref={(el) => (itemRefs.current[2] = el)} to="/admin/reports" role="menuitem" className="user-menu-item" onClick={close}>
+            <Link
+              ref={(el) => (itemRefs.current[2] = el)}
+              to="/admin/reports"
+              role="menuitem"
+              className="user-menu-item"
+              onClick={close}
+            >
               {t('nav.admin')}
             </Link>
           )}
           <div className="user-menu-sep" role="separator" />
-          <button ref={(el) => (itemRefs.current[3] = el)} type="button" role="menuitem" className="user-menu-item danger" onClick={doLogout}>
+          <button
+            ref={(el) => (itemRefs.current[3] = el)}
+            type="button"
+            role="menuitem"
+            className="user-menu-item danger"
+            onClick={doLogout}
+          >
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <path
+                d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
             {t('nav.logout')}
           </button>

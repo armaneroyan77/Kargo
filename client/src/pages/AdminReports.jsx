@@ -49,12 +49,21 @@ export default function AdminReports() {
     !g.exists ? (
       <span className="muted">{t('admin.deleted')}</span>
     ) : g.targetType === 'listing' ? (
-      <Link to={`/listings/${g.targetId}`} className="text-link">{g.title}</Link>
+      <Link to={`/listings/${g.targetId}`} className="text-link">
+        {g.title}
+      </Link>
     ) : (
-      <Link to={`/users/${g.targetId}`} className="text-link">{g.title}</Link>
+      <Link to={`/users/${g.targetId}`} className="text-link">
+        {g.title}
+      </Link>
     );
 
-  if (error && !groups) return <div className="alert" role="alert">{error}</div>;
+  if (error && !groups)
+    return (
+      <div className="alert" role="alert">
+        {error}
+      </div>
+    );
   if (!groups) return <p className="muted">{t('detail.loading')}</p>;
 
   return (
@@ -62,9 +71,15 @@ export default function AdminReports() {
       <div className="page-head">
         <h1>{t('admin.title')}</h1>
       </div>
-      {error && <div className="alert" role="alert">{error}</div>}
+      {error && (
+        <div className="alert" role="alert">
+          {error}
+        </div>
+      )}
 
-      <h2 className="admin-h2">{t('admin.openReports')} <span className="count-pill">{groups.length}</span></h2>
+      <h2 className="admin-h2">
+        {t('admin.openReports')} <span className="count-pill">{groups.length}</span>
+      </h2>
       {groups.length === 0 ? (
         <p className="muted">{t('admin.noReports')}</p>
       ) : (
@@ -89,36 +104,61 @@ export default function AdminReports() {
                     {g.hidden && <span className="status status-hidden">{t('status.hidden')}</span>}
                   </td>
                   <td>
-                    {g.ownerId ? <Link to={`/users/${g.ownerId}`} className="text-link">{g.ownerName}</Link> : '—'}
+                    {g.ownerId ? (
+                      <Link to={`/users/${g.ownerId}`} className="text-link">
+                        {g.ownerName}
+                      </Link>
+                    ) : (
+                      '—'
+                    )}
                     {g.ownerBanned && <span className="status status-hidden">{t('admin.banned')}</span>}
                   </td>
                   <td>
                     {Object.entries(g.reasons).map(([r, n]) => (
-                      <div key={r}>{t(`report.reason.${r}`)}{n > 1 && ` × ${n}`}</div>
+                      <div key={r}>
+                        {t(`report.reason.${r}`)}
+                        {n > 1 && ` × ${n}`}
+                      </div>
                     ))}
                     {g.comments.map((c, i) => (
-                      <div key={i} className="admin-comment">“{c}”</div>
+                      <div key={i} className="admin-comment">
+                        “{c}”
+                      </div>
                     ))}
                   </td>
                   <td>{g.count}</td>
                   <td className="nowrap">{formatDate(g.lastAt)}</td>
                   <td>
                     <div className="admin-actions">
-                      {g.exists && g.targetType === 'listing' && (
-                        g.hidden ? (
-                          <button className="btn" disabled={busy} onClick={() => run(`/admin/listings/${g.targetId}/restore`)}>{t('admin.restore')}</button>
+                      {g.exists &&
+                        g.targetType === 'listing' &&
+                        (g.hidden ? (
+                          <button className="btn" disabled={busy} onClick={() => run(`/admin/listings/${g.targetId}/restore`)}>
+                            {t('admin.restore')}
+                          </button>
                         ) : (
-                          <button className="btn" disabled={busy} onClick={() => run(`/admin/listings/${g.targetId}/hide`)}>{t('admin.hide')}</button>
-                        )
-                      )}
-                      {g.exists && g.ownerId && (
-                        g.ownerBanned ? (
-                          <button className="btn" disabled={busy} onClick={() => run(`/admin/users/${g.ownerId}/unban`)}>{t('admin.unban')}</button>
+                          <button className="btn" disabled={busy} onClick={() => run(`/admin/listings/${g.targetId}/hide`)}>
+                            {t('admin.hide')}
+                          </button>
+                        ))}
+                      {g.exists &&
+                        g.ownerId &&
+                        (g.ownerBanned ? (
+                          <button className="btn" disabled={busy} onClick={() => run(`/admin/users/${g.ownerId}/unban`)}>
+                            {t('admin.unban')}
+                          </button>
                         ) : (
-                          <button className="btn btn-danger" disabled={busy} onClick={() => ban(g.ownerId, g.ownerName)}>{t('admin.ban')}</button>
-                        )
-                      )}
-                      <button className="btn" disabled={busy} onClick={() => run('/admin/reports/dismiss', { targetType: g.targetType, targetId: g.targetId })}>{t('admin.dismiss')}</button>
+                          <button className="btn btn-danger" disabled={busy} onClick={() => ban(g.ownerId, g.ownerName)}>
+                            {t('admin.ban')}
+                          </button>
+                        ))}
+                      <button
+                        className="btn"
+                        disabled={busy}
+                        onClick={() => run('/admin/reports/dismiss', { targetType: g.targetType, targetId: g.targetId })}
+                      >
+                        {t('admin.dismiss')}
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -128,7 +168,9 @@ export default function AdminReports() {
         </div>
       )}
 
-      <h2 className="admin-h2">{t('admin.hiddenListings')} <span className="count-pill">{moderated.hiddenListings.length}</span></h2>
+      <h2 className="admin-h2">
+        {t('admin.hiddenListings')} <span className="count-pill">{moderated.hiddenListings.length}</span>
+      </h2>
       {moderated.hiddenListings.length === 0 ? (
         <p className="muted">{t('admin.none')}</p>
       ) : (
@@ -137,10 +179,22 @@ export default function AdminReports() {
             <tbody>
               {moderated.hiddenListings.map((l) => (
                 <tr key={l._id}>
-                  <td><Link to={`/listings/${l._id}`} className="text-link">{l.title}</Link></td>
-                  <td><Link to={`/users/${l.owner}`} className="text-link">{l.ownerName}</Link></td>
+                  <td>
+                    <Link to={`/listings/${l._id}`} className="text-link">
+                      {l.title}
+                    </Link>
+                  </td>
+                  <td>
+                    <Link to={`/users/${l.owner}`} className="text-link">
+                      {l.ownerName}
+                    </Link>
+                  </td>
                   <td className="nowrap">{l.hiddenAt && formatDate(l.hiddenAt)}</td>
-                  <td><button className="btn" disabled={busy} onClick={() => run(`/admin/listings/${l._id}/restore`)}>{t('admin.restore')}</button></td>
+                  <td>
+                    <button className="btn" disabled={busy} onClick={() => run(`/admin/listings/${l._id}/restore`)}>
+                      {t('admin.restore')}
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -148,7 +202,9 @@ export default function AdminReports() {
         </div>
       )}
 
-      <h2 className="admin-h2">{t('admin.bannedUsers')} <span className="count-pill">{moderated.bannedUsers.length}</span></h2>
+      <h2 className="admin-h2">
+        {t('admin.bannedUsers')} <span className="count-pill">{moderated.bannedUsers.length}</span>
+      </h2>
       {moderated.bannedUsers.length === 0 ? (
         <p className="muted">{t('admin.none')}</p>
       ) : (
@@ -157,10 +213,19 @@ export default function AdminReports() {
             <tbody>
               {moderated.bannedUsers.map((u) => (
                 <tr key={u._id}>
-                  <td><Link to={`/users/${u._id}`} className="text-link">{u.name}</Link><div className="muted small">{u.email}</div></td>
+                  <td>
+                    <Link to={`/users/${u._id}`} className="text-link">
+                      {u.name}
+                    </Link>
+                    <div className="muted small">{u.email}</div>
+                  </td>
                   <td>{u.banReason || '—'}</td>
                   <td className="nowrap">{u.bannedAt && formatDate(u.bannedAt)}</td>
-                  <td><button className="btn" disabled={busy} onClick={() => run(`/admin/users/${u._id}/unban`)}>{t('admin.unban')}</button></td>
+                  <td>
+                    <button className="btn" disabled={busy} onClick={() => run(`/admin/users/${u._id}/unban`)}>
+                      {t('admin.unban')}
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>

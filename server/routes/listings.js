@@ -45,7 +45,12 @@ router.get(
     // ընդհանուր քանակը հաշվում ենք միայն 1-ին էջում, իսկ hasMore-ի համար վերցնում ենք մեկ ավելի
     const [found, total] = await Promise.all([
       // հեռախոսը հանրային ցուցակում չկա (scraping-ի դեմ). այն տրվում է միայն /api/listings/:id/phone-ով
-      Listing.find(filter).select('-phone').sort({ createdAt: -1 }).skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE + 1).lean(),
+      Listing.find(filter)
+        .select('-phone')
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * PAGE_SIZE)
+        .limit(PAGE_SIZE + 1)
+        .lean(),
       page === 1 ? Listing.countDocuments(filter) : null,
     ]);
     const hasMore = found.length > PAGE_SIZE;
@@ -66,8 +71,7 @@ router.get(
 router.get(
   '/listings/:id',
   wrap(async (req, res) => {
-    if (!mongoose.isValidObjectId(req.params.id))
-      return res.status(404).json({ error: req.t('listingNotFound') });
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: req.t('listingNotFound') });
     // առանց հեռախոսի (տես /api/listings/:id/phone)
     const listing = await Listing.findById(req.params.id).select('-phone');
     if (!listing) return res.status(404).json({ error: req.t('listingNotFound') });
@@ -96,8 +100,7 @@ router.get(
   auth,
   phoneLimiter,
   wrap(async (req, res) => {
-    if (!mongoose.isValidObjectId(req.params.id))
-      return res.status(404).json({ error: req.t('listingNotFound') });
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: req.t('listingNotFound') });
     const listing = await Listing.findById(req.params.id).select('owner phone status expiresAt hidden ownerBanned').lean();
     if (!listing) return res.status(404).json({ error: req.t('listingNotFound') });
     if (!(req.user.isAdmin || req.user.id === listing.owner.toString())) {
@@ -151,7 +154,9 @@ router.put(
     const { data, error } = validateListing(req.body);
     if (error) return res.status(400).json({ error: req.t(error) });
     Object.assign(listing, data);
+    // պայմանագրային/անվճար. գինը և միավորը հանում ենք փաստաթղթից ($unset)
     if (data.price === undefined) listing.price = undefined;
+    if (data.priceUnit === undefined) listing.priceUnit = undefined;
     await listing.save();
     res.json(listing);
   })
@@ -222,8 +227,7 @@ router.delete(
     // ջնջել կարող է մեկնաբանության հեղինակը կամ հայտարարության տերը
     if (comment.author.toString() !== req.user.id) {
       const listing = await Listing.findById(comment.listing).select('owner');
-      if (!listing || listing.owner.toString() !== req.user.id)
-        return res.status(403).json({ error: req.t('notYourComment') });
+      if (!listing || listing.owner.toString() !== req.user.id) return res.status(403).json({ error: req.t('notYourComment') });
     }
     await comment.deleteOne();
     res.json({ ok: true });

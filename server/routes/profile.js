@@ -44,15 +44,17 @@ router.put(
 router.get(
   '/users/:id',
   wrap(async (req, res) => {
-    if (!mongoose.isValidObjectId(req.params.id))
-      return res.status(404).json({ error: req.t('userNotFound') });
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: req.t('userNotFound') });
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ error: req.t('userNotFound') });
     // արգելափակված օգտատիրոջ պրոֆիլը տեսնում է միայն admin-ը
-    if (user.isBanned && !(await viewerOf(req))?.isAdmin)
-      return res.status(404).json({ error: req.t('userNotFound') });
+    if (user.isBanned && !(await viewerOf(req))?.isAdmin) return res.status(404).json({ error: req.t('userNotFound') });
     // առանց հեռախոսի (scraping-ի դեմ)
-    const listings = await Listing.find({ owner: user._id, ...visibleFilter() }).select('-phone').sort({ createdAt: -1 }).limit(100).lean();
+    const listings = await Listing.find({ owner: user._id, ...visibleFilter() })
+      .select('-phone')
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
     res.json({ user: profileView(user), listings });
   })
 );

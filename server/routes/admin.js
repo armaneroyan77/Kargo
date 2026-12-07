@@ -34,11 +34,17 @@ router.get(
     ]);
     const ids = (type) => groups.filter((g) => g._id.targetType === type).map((g) => g._id.targetId);
     const [listings, users] = await Promise.all([
-      Listing.find({ _id: { $in: ids('listing') } }).select('title owner ownerName hidden ownerBanned').lean(),
-      User.find({ _id: { $in: ids('user') } }).select('name isBanned').lean(),
+      Listing.find({ _id: { $in: ids('listing') } })
+        .select('title owner ownerName hidden ownerBanned')
+        .lean(),
+      User.find({ _id: { $in: ids('user') } })
+        .select('name isBanned')
+        .lean(),
     ]);
     // listing-ների տերերի արգելափակման վիճակը
-    const owners = await User.find({ _id: { $in: listings.map((l) => l.owner) } }).select('isBanned').lean();
+    const owners = await User.find({ _id: { $in: listings.map((l) => l.owner) } })
+      .select('isBanned')
+      .lean();
     const byId = (list) => new Map(list.map((x) => [x._id.toString(), x]));
     const listingMap = byId(listings);
     const userMap = byId(users);
@@ -49,10 +55,25 @@ router.get(
         const id = g._id.targetId.toString();
         const reasonCounts = {};
         for (const r of g.reasons) reasonCounts[r] = (reasonCounts[r] || 0) + 1;
-        const base = { targetType: g._id.targetType, targetId: id, count: g.count, reasons: reasonCounts, comments: g.comments.filter(Boolean).slice(0, 5), lastAt: g.lastAt };
+        const base = {
+          targetType: g._id.targetType,
+          targetId: id,
+          count: g.count,
+          reasons: reasonCounts,
+          comments: g.comments.filter(Boolean).slice(0, 5),
+          lastAt: g.lastAt,
+        };
         if (g._id.targetType === 'listing') {
           const l = listingMap.get(id);
-          return { ...base, exists: !!l, title: l?.title, hidden: !!l?.hidden, ownerId: l?.owner?.toString(), ownerName: l?.ownerName, ownerBanned: !!ownerMap.get(l?.owner?.toString())?.isBanned };
+          return {
+            ...base,
+            exists: !!l,
+            title: l?.title,
+            hidden: !!l?.hidden,
+            ownerId: l?.owner?.toString(),
+            ownerName: l?.ownerName,
+            ownerBanned: !!ownerMap.get(l?.owner?.toString())?.isBanned,
+          };
         }
         const u = userMap.get(id);
         return { ...base, exists: !!u, title: u?.name, ownerId: id, ownerName: u?.name, ownerBanned: !!u?.isBanned };
@@ -77,7 +98,9 @@ router.get(
 
 // updateOne՝ save()-ի փոխարեն, որ հին տվյալների (օր.՝ հին սահմաններից մեծ գին) վալիդացիան չխանգարի մոդերացիային
 async function adminListing(req, res) {
-  const listing = mongoose.isValidObjectId(req.params.id) ? await Listing.findById(req.params.id).select('_id owner').lean() : null;
+  const listing = mongoose.isValidObjectId(req.params.id)
+    ? await Listing.findById(req.params.id).select('_id owner').lean()
+    : null;
   if (!listing) res.status(404).json({ error: req.t('listingNotFound') });
   return listing;
 }
@@ -121,14 +144,22 @@ router.post(
   wrap(async (req, res) => {
     const user = await adminUser(req, res);
     if (!user) return;
-    if (user.isAdmin || user._id.toString() === req.user.id)
-      return res.status(400).json({ error: req.t('cannotBanAdmin') });
+    if (user.isAdmin || user._id.toString() === req.user.id) return res.status(400).json({ error: req.t('cannotBanAdmin') });
     const banReason = str(req.body.reason).slice(0, LIMITS.banReason);
     await User.updateOne({ _id: user._id }, { $set: { isBanned: true, bannedAt: new Date(), ...(banReason && { banReason }) } });
     // նրա բոլոր հայտարարությունները անհետանում են հանրային էջերից
     await Listing.updateMany({ owner: user._id }, { ownerBanned: true });
     const listingIds = await Listing.find({ owner: user._id }).distinct('_id');
-    await closeReports({ $or: [{ targetType: 'user', targetId: user._id }, { targetType: 'listing', targetId: { $in: listingIds } }] }, 'resolved', req.user.id);
+    await closeReports(
+      {
+        $or: [
+          { targetType: 'user', targetId: user._id },
+          { targetType: 'listing', targetId: { $in: listingIds } },
+        ],
+      },
+      'resolved',
+      req.user.id
+    );
     res.json({ ok: true });
   })
 );

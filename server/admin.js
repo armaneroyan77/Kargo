@@ -23,7 +23,9 @@ const formatDate = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '—');
 const SAFE_FIELDS = 'name email isAdmin isBanned createdAt';
 
 async function findByEmail(raw) {
-  const email = String(raw || '').trim().toLowerCase();
+  const email = String(raw || '')
+    .trim()
+    .toLowerCase();
   if (!email) fail(`Նշեք email-ը։\n\n${USAGE}`);
   const user = await User.findOne({ email }).select(SAFE_FIELDS).lean();
   if (!user) fail(`«${email}» email-ով օգտատեր չկա։ Նախ գրանցեք հաշիվը կայքում, հետո կրկնեք հրամանը։`);

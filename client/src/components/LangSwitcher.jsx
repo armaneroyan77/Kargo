@@ -31,12 +31,23 @@ export default function LangSwitcher() {
   const onMenuKey = (e) => {
     const i = itemRefs.current.indexOf(document.activeElement);
     const focus = (n) => itemRefs.current[(n + CODES.length) % CODES.length].focus();
-    if (e.key === 'ArrowDown') { e.preventDefault(); focus(i + 1); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); focus(i - 1); }
-    else if (e.key === 'Home') { e.preventDefault(); focus(0); }
-    else if (e.key === 'End') { e.preventDefault(); focus(CODES.length - 1); }
-    else if (e.key === 'Escape') { e.preventDefault(); setOpen(false); buttonRef.current.focus(); }
-    else if (e.key === 'Tab') setOpen(false);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      focus(i + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      focus(i - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      focus(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      focus(CODES.length - 1);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      setOpen(false);
+      buttonRef.current.focus();
+    } else if (e.key === 'Tab') setOpen(false);
   };
 
   return (
@@ -50,13 +61,23 @@ export default function LangSwitcher() {
         aria-label={`${t('nav.language')}: ${LANGS[lang].label}`}
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); }
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setOpen(true);
+          }
         }}
       >
         <Flag lang={lang} />
         <span className="lang-code">{LANGS[lang].short}</span>
         <svg className="lang-caret" viewBox="0 0 10 6" aria-hidden>
-          <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M1 1l4 4 4-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </button>
 
@@ -75,7 +96,11 @@ export default function LangSwitcher() {
             >
               <Flag lang={code} />
               <span className="lang-label">{LANGS[code].label}</span>
-              {code === lang && <span className="lang-check" aria-hidden>✓</span>}
+              {code === lang && (
+                <span className="lang-check" aria-hidden>
+                  ✓
+                </span>
+              )}
             </button>
           ))}
         </div>

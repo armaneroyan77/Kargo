@@ -8,7 +8,9 @@ export default function RegionSelect({ value, onChange, placeholder, ...rest }) 
     <select value={value} onChange={onChange} {...rest}>
       <option value="">{placeholder ?? t('region.choose')}</option>
       {REGION_KEYS.map((k) => (
-        <option key={k} value={k}>{t(`region.${k}`)}</option>
+        <option key={k} value={k}>
+          {t(`region.${k}`)}
+        </option>
       ))}
     </select>
   );

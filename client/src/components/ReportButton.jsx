@@ -55,32 +55,52 @@ export default function ReportButton({ targetType, targetId }) {
             <h3 id={`report-title-${targetId}`}>{t('report.thanksTitle')}</h3>
             <p className="muted">{t('report.thanks')}</p>
             <div className="report-actions">
-              <button type="button" className="btn btn-primary" onClick={close}>{t('report.close')}</button>
+              <button type="button" className="btn btn-primary" onClick={close}>
+                {t('report.close')}
+              </button>
             </div>
           </div>
         ) : (
           <form className="report-body" onSubmit={submit}>
             <h3 id={`report-title-${targetId}`}>{targetType === 'listing' ? t('report.titleListing') : t('report.titleUser')}</h3>
-            {error && <div className="alert" role="alert">{error}</div>}
+            {error && (
+              <div className="alert" role="alert">
+                {error}
+              </div>
+            )}
             <fieldset className="plain-fieldset">
               <legend className="field-label">{t('report.reason')}</legend>
               <div className="report-reasons">
                 {REPORT_REASONS.map((r) => (
                   <label key={r} className="report-reason">
-                    <input type="radio" name={`reason-${targetId}`} value={r} checked={reason === r} onChange={() => setReason(r)} />
+                    <input
+                      type="radio"
+                      name={`reason-${targetId}`}
+                      value={r}
+                      checked={reason === r}
+                      onChange={() => setReason(r)}
+                    />
                     {t(`report.reason.${r}`)}
                   </label>
                 ))}
               </div>
             </fieldset>
             <label className="report-comment">
-              <span>{t('report.comment')} <span className="hint">({t('form.optional')})</span></span>
+              <span>
+                {t('report.comment')} <span className="hint">({t('form.optional')})</span>
+              </span>
               <textarea rows={3} maxLength={MAX_COMMENT} value={comment} onChange={(e) => setComment(e.target.value)} />
-              <span className="hint char-count">{comment.length} / {MAX_COMMENT}</span>
+              <span className="hint char-count">
+                {comment.length} / {MAX_COMMENT}
+              </span>
             </label>
             <div className="report-actions">
-              <button type="button" className="btn" onClick={close}>{t('report.cancel')}</button>
-              <button className="btn btn-primary" disabled={busy}>{busy ? '...' : t('report.submit')}</button>
+              <button type="button" className="btn" onClick={close}>
+                {t('report.cancel')}
+              </button>
+              <button className="btn btn-primary" disabled={busy}>
+                {busy ? '...' : t('report.submit')}
+              </button>
             </div>
           </form>
         )}

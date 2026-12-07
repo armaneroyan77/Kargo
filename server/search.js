@@ -3,22 +3,95 @@
 // որ «բեռնակիր», «bernakir» և «БЕРНАКИР» գրությունները համընկնեն։
 
 const REGIONS = [
-  'yerevan', 'aragatsotn', 'ararat', 'armavir', 'gegharkunik', 'kotayk',
-  'lori', 'shirak', 'syunik', 'tavush', 'vayots_dzor',
+  'yerevan',
+  'aragatsotn',
+  'ararat',
+  'armavir',
+  'gegharkunik',
+  'kotayk',
+  'lori',
+  'shirak',
+  'syunik',
+  'tavush',
+  'vayots_dzor',
 ];
 
 const ARMENIAN = {
-  ա: 'a', բ: 'b', գ: 'g', դ: 'd', ե: 'e', զ: 'z', է: 'e', ը: 'y', թ: 't', ժ: 'zh',
-  ի: 'i', լ: 'l', խ: 'x', ծ: 'c', կ: 'k', հ: 'h', ձ: 'dz', ղ: 'gh', ճ: 'ch', մ: 'm',
-  յ: 'y', ն: 'n', շ: 'sh', ո: 'o', չ: 'ch', պ: 'p', ջ: 'j', ռ: 'r', ս: 's', վ: 'v',
-  տ: 't', ր: 'r', ց: 'c', ւ: 'v', փ: 'p', ք: 'k', օ: 'o', ֆ: 'f', և: 'ev',
+  ա: 'a',
+  բ: 'b',
+  գ: 'g',
+  դ: 'd',
+  ե: 'e',
+  զ: 'z',
+  է: 'e',
+  ը: 'y',
+  թ: 't',
+  ժ: 'zh',
+  ի: 'i',
+  լ: 'l',
+  խ: 'x',
+  ծ: 'c',
+  կ: 'k',
+  հ: 'h',
+  ձ: 'dz',
+  ղ: 'gh',
+  ճ: 'ch',
+  մ: 'm',
+  յ: 'y',
+  ն: 'n',
+  շ: 'sh',
+  ո: 'o',
+  չ: 'ch',
+  պ: 'p',
+  ջ: 'j',
+  ռ: 'r',
+  ս: 's',
+  վ: 'v',
+  տ: 't',
+  ր: 'r',
+  ց: 'c',
+  ւ: 'v',
+  փ: 'p',
+  ք: 'k',
+  օ: 'o',
+  ֆ: 'f',
+  և: 'ev',
 };
 
 const RUSSIAN = {
-  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i',
-  й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't',
-  у: 'u', ф: 'f', х: 'x', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sh', ъ: '', ы: 'y', ь: '',
-  э: 'e', ю: 'yu', я: 'ya',
+  а: 'a',
+  б: 'b',
+  в: 'v',
+  г: 'g',
+  д: 'd',
+  е: 'e',
+  ё: 'e',
+  ж: 'zh',
+  з: 'z',
+  и: 'i',
+  й: 'y',
+  к: 'k',
+  л: 'l',
+  м: 'm',
+  н: 'n',
+  о: 'o',
+  п: 'p',
+  р: 'r',
+  с: 's',
+  т: 't',
+  у: 'u',
+  ф: 'f',
+  х: 'x',
+  ц: 'c',
+  ч: 'ch',
+  ш: 'sh',
+  щ: 'sh',
+  ъ: '',
+  ы: 'y',
+  ь: '',
+  э: 'e',
+  ю: 'yu',
+  я: 'ya',
 };
 
 // Լատինատառ գրության տարբերակները բերում ենք մեկ ձևի (kh=x, ts=c, q=k ...)
@@ -60,8 +133,7 @@ function stem(word) {
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Հայտարարության որոնման բանալին
-const searchKeyFor = (listing) =>
-  phonetic([listing.title, listing.description, listing.city].filter(Boolean).join(' '));
+const searchKeyFor = (listing) => phonetic([listing.title, listing.description, listing.city].filter(Boolean).join(' '));
 
 // «բեռնատար Աջափնյակ» → երկու բառն էլ պետք է լինեն, ցանկացած հերթականությամբ
 function searchFilter(query) {
@@ -84,9 +156,7 @@ const PLACES = {
   tavush: ['Տավուշ', 'Իջևան', 'Դիլիջան', 'Բերդ', 'Նոյեմբերյան'],
   vayots_dzor: ['Վայոց Ձոր', 'Եղեգնաձոր', 'Ջերմուկ', 'Վայք'],
 };
-const PLACE_KEYS = Object.entries(PLACES).flatMap(([region, names]) =>
-  names.map((n) => [phonetic(n), region])
-);
+const PLACE_KEYS = Object.entries(PLACES).flatMap(([region, names]) => names.map((n) => [phonetic(n), region]));
 
 function guessRegion(text) {
   const key = ` ${phonetic(text)} `;

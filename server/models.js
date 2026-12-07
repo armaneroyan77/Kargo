@@ -5,6 +5,10 @@ const CATEGORIES = ['labor', 'pets', 'driver', 'moving', 'other'];
 const TYPES = ['need', 'offer'];
 const CONTACT_METHODS = ['whatsapp', 'viber', 'telegram'];
 const STATUSES = ['active', 'closed'];
+// գնի տեսակը. fixed՝ ճշգրիտ գին, from՝ «սկսած», negotiable՝ պայմանագրային, free՝ անվճար
+const PRICE_TYPES = ['fixed', 'from', 'negotiable', 'free'];
+// գնի միավորը. job՝ ամբողջ աշխատանքի համար, hour/day/month՝ ժամավճար, օրավճար, ամսավճար
+const PRICE_UNITS = ['job', 'hour', 'day', 'month'];
 // բողոքներ (reports)
 const REPORT_TARGETS = ['listing', 'user'];
 const REPORT_REASONS = ['spam', 'scam', 'fake', 'inappropriate', 'other'];
@@ -58,7 +62,10 @@ const listingSchema = new mongoose.Schema(
     category: { type: String, enum: CATEGORIES, required: true },
     title: { type: String, required: true, trim: true, maxlength: LIMITS.title },
     description: { type: String, trim: true, maxlength: LIMITS.description },
+    // price-ը և priceUnit-ը կան միայն fixed/from տեսակների համար
+    priceType: { type: String, enum: PRICE_TYPES, default: 'negotiable' },
     price: { type: Number, min: 0, max: LIMITS.price },
+    priceUnit: { type: String, enum: PRICE_UNITS },
     region: { type: String, enum: REGIONS },
     city: { type: String, trim: true, maxlength: LIMITS.city },
     phone: { type: String, required: true, trim: true, maxlength: 30 },
@@ -121,6 +128,8 @@ module.exports = {
   CONTACT_METHODS,
   REGIONS,
   STATUSES,
+  PRICE_TYPES,
+  PRICE_UNITS,
   LISTING_DAYS,
   LIMITS,
   REPORT_TARGETS,

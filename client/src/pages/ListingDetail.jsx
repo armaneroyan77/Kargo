@@ -36,7 +36,12 @@ export default function ListingDetail() {
       .catch((e) => setError(e.message));
   }, [id]);
 
-  if (error && !listing) return <div className="alert" role="alert">{error}</div>;
+  if (error && !listing)
+    return (
+      <div className="alert" role="alert">
+        {error}
+      </div>
+    );
   if (!listing) return <p className="muted">{t('detail.loading')}</p>;
 
   const isOwner = user && user.id === listing.owner;
@@ -107,7 +112,11 @@ export default function ListingDetail() {
           <article className="panel detail-main">
             {inactive && (
               <div className={`state-banner state-${state}`} role="status">
-                {state === 'hidden' ? '🚫 ' + t('detail.hiddenBanner') : state === 'closed' ? '✅ ' + t('detail.closedBanner') : '⏳ ' + t('detail.expiredBanner')}
+                {state === 'hidden'
+                  ? '🚫 ' + t('detail.hiddenBanner')
+                  : state === 'closed'
+                    ? '✅ ' + t('detail.closedBanner')
+                    : '⏳ ' + t('detail.expiredBanner')}
                 {isOwner && state !== 'hidden' && <span className="state-banner-sub">{t('detail.ownerHidden')}</span>}
               </div>
             )}
@@ -127,7 +136,11 @@ export default function ListingDetail() {
             </div>
           </article>
 
-          {error && <div className="alert" role="alert" style={{ marginTop: 16 }}>{error}</div>}
+          {error && (
+            <div className="alert" role="alert" style={{ marginTop: 16 }}>
+              {error}
+            </div>
+          )}
 
           <section className="panel comments">
             <h3>
@@ -143,7 +156,9 @@ export default function ListingDetail() {
                     <span className="muted small">{formatDate(c.createdAt)}</span>
                     {/* ջնջել կարող են հեղինակը և հայտարարության տերը */}
                     {user && (user.id === c.author || isOwner) && (
-                      <button className="link-btn small" onClick={() => deleteComment(c._id)}>{t('detail.delete')}</button>
+                      <button className="link-btn small" onClick={() => deleteComment(c._id)}>
+                        {t('detail.delete')}
+                      </button>
                     )}
                   </div>
                   <p className="pre">{c.body}</p>
@@ -155,43 +170,66 @@ export default function ListingDetail() {
               <p className="muted">{t('detail.commentsClosed')}</p>
             ) : user ? (
               <form onSubmit={addComment} className="comment-form">
-                <textarea aria-label={t('detail.comment')} rows={3} required maxLength={1000} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('detail.commentPlaceholder')} />
+                <textarea
+                  aria-label={t('detail.comment')}
+                  rows={3}
+                  required
+                  maxLength={1000}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  placeholder={t('detail.commentPlaceholder')}
+                />
                 <button className="btn btn-primary">{t('detail.send')}</button>
               </form>
             ) : (
-              <p className="muted"><Link to="/login" style={{ color: 'var(--primary)', fontWeight: 600 }}>{t('detail.loginToComment')}</Link>{t('detail.loginToCommentRest')}</p>
+              <p className="muted">
+                <Link to="/login" style={{ color: 'var(--primary)', fontWeight: 600 }}>
+                  {t('detail.loginToComment')}
+                </Link>
+                {t('detail.loginToCommentRest')}
+              </p>
             )}
           </section>
         </div>
 
         <aside className="aside">
           <div className="panel">
-            <div className="price-label">{t('detail.price')}</div>
-            <div className="price">{formatPrice(listing.price)}</div>
-            {(!inactive || isOwner) && !phone && (<>
-            <button type="button" className="btn btn-call" onClick={showPhone} disabled={phoneBusy}>
-              📞 {phoneBusy ? '...' : t('detail.showPhone')}
-            </button>
-            {phoneError && <div className="alert" role="alert" style={{ marginTop: 10 }}>{phoneError}</div>}
-            </>)}
-            {(!inactive || isOwner) && phone && (<>
-            <a href={`tel:${phone.replace(/\s/g, '')}`} className="btn btn-call" aria-label={`${t('detail.call')} ${phone}`}>
-              📞 {t('detail.call')}
-            </a>
-            <p className="muted small" style={{ textAlign: 'center', margin: '10px 0 0' }}>{phone}</p>
-            {owner.contactMethods.length > 0 && (
-              <div className="msg-buttons">
-                {owner.contactMethods.map((m) => {
-                  const href = contactLink(m, phone);
-                  return href ? (
-                    <a key={m} href={href} target="_blank" rel="noopener noreferrer" className={`btn btn-msg msg-${m}`}>
-                      <span aria-hidden>{CONTACT_ICONS[m]}</span> {t(`contact.${m}`)}
-                    </a>
-                  ) : null;
-                })}
-              </div>
+            <div className="price-label">{t(listing.type === 'need' ? 'detail.budget' : 'detail.price')}</div>
+            <div className="price">{formatPrice(listing)}</div>
+            {(!inactive || isOwner) && !phone && (
+              <>
+                <button type="button" className="btn btn-call" onClick={showPhone} disabled={phoneBusy}>
+                  📞 {phoneBusy ? '...' : t('detail.showPhone')}
+                </button>
+                {phoneError && (
+                  <div className="alert" role="alert" style={{ marginTop: 10 }}>
+                    {phoneError}
+                  </div>
+                )}
+              </>
             )}
-            </>)}
+            {(!inactive || isOwner) && phone && (
+              <>
+                <a href={`tel:${phone.replace(/\s/g, '')}`} className="btn btn-call" aria-label={`${t('detail.call')} ${phone}`}>
+                  📞 {t('detail.call')}
+                </a>
+                <p className="muted small" style={{ textAlign: 'center', margin: '10px 0 0' }}>
+                  {phone}
+                </p>
+                {owner.contactMethods.length > 0 && (
+                  <div className="msg-buttons">
+                    {owner.contactMethods.map((m) => {
+                      const href = contactLink(m, phone);
+                      return href ? (
+                        <a key={m} href={href} target="_blank" rel="noopener noreferrer" className={`btn btn-msg msg-${m}`}>
+                          <span aria-hidden>{CONTACT_ICONS[m]}</span> {t(`contact.${m}`)}
+                        </a>
+                      ) : null;
+                    })}
+                  </div>
+                )}
+              </>
+            )}
 
             <Link to={`/users/${listing.owner}`} className="owner owner-link">
               <Avatar name={listing.ownerName} src={owner.avatar} size="lg" />
@@ -199,7 +237,9 @@ export default function ListingDetail() {
                 <strong>{listing.ownerName}</strong>
                 <span className="muted small">{t('detail.author')}</span>
               </div>
-              <span className="owner-arrow" aria-hidden>›</span>
+              <span className="owner-arrow" aria-hidden>
+                ›
+              </span>
             </Link>
           </div>
 
@@ -218,21 +258,31 @@ export default function ListingDetail() {
               </div>
               {state === 'active' ? (
                 <>
-                  <button className="btn btn-success" onClick={() => changeStatus('close')}>{t('detail.markFound')}</button>
+                  <button className="btn btn-success" onClick={() => changeStatus('close')}>
+                    {t('detail.markFound')}
+                  </button>
                   {daysLeft <= 7 && (
-                    <button className="btn" onClick={() => changeStatus('activate')}>{t('detail.renew')}</button>
+                    <button className="btn" onClick={() => changeStatus('activate')}>
+                      {t('detail.renew')}
+                    </button>
                   )}
                 </>
               ) : (
-                <button className="btn btn-primary" onClick={() => changeStatus('activate')}>{t('detail.activate')}</button>
+                <button className="btn btn-primary" onClick={() => changeStatus('activate')}>
+                  {t('detail.activate')}
+                </button>
               )}
             </div>
           )}
 
           {isOwner && (
             <div className="owner-actions">
-              <Link to={`/listings/${id}/edit`} className="btn">✏️ {t('detail.edit')}</Link>
-              <button className="btn btn-danger" onClick={remove}>🗑 {t('detail.delete')}</button>
+              <Link to={`/listings/${id}/edit`} className="btn">
+                ✏️ {t('detail.edit')}
+              </Link>
+              <button className="btn btn-danger" onClick={remove}>
+                🗑 {t('detail.delete')}
+              </button>
             </div>
           )}
         </aside>

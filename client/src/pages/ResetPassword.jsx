@@ -41,19 +41,41 @@ export default function ResetPassword() {
           <p>{t('reset.sub')}</p>
         </div>
         {!token ? (
-          <div className="alert" role="alert">{t('reset.noToken')}</div>
+          <div className="alert" role="alert">
+            {t('reset.noToken')}
+          </div>
         ) : (
           <>
-            {error && <div className="alert" role="alert">{error}</div>}
+            {error && (
+              <div className="alert" role="alert">
+                {error}
+              </div>
+            )}
             <label>
               {t('reset.password')}
-              <input type="password" autoComplete="new-password" required minLength={6} value={form.password} onChange={set('password')} />
+              <input
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={6}
+                value={form.password}
+                onChange={set('password')}
+              />
             </label>
             <label>
               {t('reset.confirm')}
-              <input type="password" autoComplete="new-password" required minLength={6} value={form.confirm} onChange={set('confirm')} />
+              <input
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={6}
+                value={form.confirm}
+                onChange={set('confirm')}
+              />
             </label>
-            <button className="btn btn-primary btn-block" disabled={busy}>{busy ? '...' : t('reset.submit')}</button>
+            <button className="btn btn-primary btn-block" disabled={busy}>
+              {busy ? '...' : t('reset.submit')}
+            </button>
           </>
         )}
         <p className="muted small form-foot">

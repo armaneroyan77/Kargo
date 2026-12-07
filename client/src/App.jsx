@@ -29,7 +29,9 @@ function RequireAdmin({ children }) {
 function Logo() {
   return (
     <Link to="/" className="logo">
-      <span className="logo-mark" aria-hidden>🛠️</span>
+      <span className="logo-mark" aria-hidden>
+        🛠️
+      </span>
       <span className="logo-text">Kargo</span>
     </Link>
   );
@@ -41,7 +43,9 @@ export default function App() {
 
   return (
     <>
-      <a href="#main" className="skip-link">{t('nav.skip')}</a>
+      <a href="#main" className="skip-link">
+        {t('nav.skip')}
+      </a>
       <header className="header">
         <div className="container header-inner">
           <Logo />
@@ -51,7 +55,9 @@ export default function App() {
               // նոր հայտարարություն ավելացնում են «Իմ հայտարարությունները» էջից (menu-ից)
               <UserMenu />
             ) : (
-              <NavLink to="/login" className="btn btn-primary">{t('nav.login')}</NavLink>
+              <NavLink to="/login" className="btn btn-primary">
+                {t('nav.login')}
+              </NavLink>
             )}
           </nav>
         </div>
@@ -63,12 +69,47 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/listings/:id" element={<ListingDetail />} />
-          <Route path="/new" element={<RequireAuth><ListingForm /></RequireAuth>} />
-          <Route path="/listings/:id/edit" element={<RequireAuth><ListingForm /></RequireAuth>} />
-          <Route path="/my" element={<RequireAuth><MyListings /></RequireAuth>} />
-          <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
+          <Route
+            path="/new"
+            element={
+              <RequireAuth>
+                <ListingForm />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/listings/:id/edit"
+            element={
+              <RequireAuth>
+                <ListingForm />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/my"
+            element={
+              <RequireAuth>
+                <MyListings />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <RequireAuth>
+                <Profile />
+              </RequireAuth>
+            }
+          />
           <Route path="/users/:id" element={<UserProfile />} />
-          <Route path="/admin/reports" element={<RequireAdmin><AdminReports /></RequireAdmin>} />
+          <Route
+            path="/admin/reports"
+            element={
+              <RequireAdmin>
+                <AdminReports />
+              </RequireAdmin>
+            }
+          />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route
@@ -77,7 +118,9 @@ export default function App() {
               <div className="notfound">
                 <div className="big">404</div>
                 <p className="muted">{t('notFound.text')}</p>
-                <Link to="/" className="btn btn-primary">{t('notFound.home')}</Link>
+                <Link to="/" className="btn btn-primary">
+                  {t('notFound.home')}
+                </Link>
               </div>
             }
           />
@@ -87,7 +130,9 @@ export default function App() {
       <footer className="footer">
         <div className="container footer-inner">
           <Logo />
-          <span className="muted">{t('footer.tagline')} · © {new Date().getFullYear()}</span>
+          <span className="muted">
+            {t('footer.tagline')} · © {new Date().getFullYear()}
+          </span>
         </div>
       </footer>
     </>

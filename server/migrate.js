@@ -4,7 +4,14 @@ const { searchKeyFor, guessRegion } = require('./search');
 // Հին տվյալների թարմացում. որոնման բանալի, մարզ, կարգավիճակ, ժամկետ
 async function migrate() {
   const listings = await Listing.collection
-    .find({ $or: [{ searchKey: { $exists: false } }, { status: { $exists: false } }, { expiresAt: { $exists: false } }, { region: { $exists: false } }] })
+    .find({
+      $or: [
+        { searchKey: { $exists: false } },
+        { status: { $exists: false } },
+        { expiresAt: { $exists: false } },
+        { region: { $exists: false } },
+      ],
+    })
     .toArray();
   for (const l of listings) {
     const set = { searchKey: searchKeyFor(l) };
@@ -23,8 +30,7 @@ async function migrate() {
       usersUpdated++;
     }
   }
-  if (listings.length || usersUpdated)
-    console.log(`Migration: ${listings.length} listings, ${usersUpdated} users updated`);
+  if (listings.length || usersUpdated) console.log(`Migration: ${listings.length} listings, ${usersUpdated} users updated`);
 
   // Մոդերացիայի դաշտեր. եղած տվյալներին տալիս ենք լռելյայն արժեքներ (ոչինչ չի ջնջվում)
   const moderation = await Promise.all([
@@ -35,7 +41,29 @@ async function migrate() {
   ]);
   const changed = moderation.map((r) => r.modifiedCount);
   if (changed.some(Boolean))
-    console.log(`Migration (moderation): listings hidden=${changed[0]}, ownerBanned=${changed[1]}; users isBanned=${changed[2]}, isAdmin=${changed[3]}`);
+    console.log(
+      `Migration (moderation): listings hidden=${changed[0]}, ownerBanned=${changed[1]}; users isBanned=${changed[2]}, isAdmin=${changed[3]}`
+    );
+
+  // Գնի տեսակը (priceType). հին հայտարարություններում դատարկ գինը նշանակում էր «պայմանագրային»,
+  // իսկ 0-ն ցույց էր տրվում որպես «0 ֏»։ Հերթականությունը կարևոր է՝ վերջինը բռնում է մնացածները
+  const noType = { priceType: { $exists: false } };
+  const fixed = await Listing.collection.updateMany(
+    { ...noType, price: { $type: 'number', $gt: 0 } },
+    { $set: { priceType: 'fixed', priceUnit: 'job' } }
+  );
+  const free = await Listing.collection.updateMany(
+    { ...noType, price: 0 },
+    { $set: { priceType: 'free' }, $unset: { price: '' } }
+  );
+  const negotiable = await Listing.collection.updateMany(noType, {
+    $set: { priceType: 'negotiable' },
+    $unset: { price: '', priceUnit: '' },
+  });
+  if (fixed.modifiedCount || free.modifiedCount || negotiable.modifiedCount)
+    console.log(
+      `Migration (priceType): fixed=${fixed.modifiedCount}, free=${free.modifiedCount}, negotiable=${negotiable.modifiedCount}`
+    );
 }
 
 // Index-ները համապատասխանեցնում ենք սխեմաներին. ջնջվում են սխեմայում չեղածները

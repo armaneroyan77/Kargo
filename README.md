@@ -128,32 +128,32 @@ npm test
 
 ## API
 
-| Մեթոդ | Ուղի | Նկարագրություն |
-|---|---|---|
-| POST | `/api/register` | Գրանցում |
-| POST | `/api/login` | Մուտք |
-| POST | `/api/forgot-password` | Գաղտնաբառի վերականգնման հղում email-ով |
-| POST | `/api/reset-password` | Նոր գաղտնաբառ (հղման token-ով) |
-| GET | `/api/me` | Իմ տվյալները 🔒 |
-| PUT | `/api/me` | Խմբագրել պրոֆիլը 🔒 |
-| GET | `/api/users/:id` | Հանրային պրոֆիլ + ակտիվ հայտարարություններ (առանց հեռախոսի) |
-| GET | `/api/listings?q=&type=&category=&region=&page=` | Ցուցակ + որոնում (առանց հեռախոսի) |
-| GET | `/api/listings/:id` | Հայտարարություն + մեկնաբանություններ (առանց հեռախոսի) |
-| GET | `/api/listings/:id/phone` | Հեռախոսահամարը 🔒 (միայն երևացող հայտարարության համար, տերը և admin-ը՝ միշտ; 30 հարցում ժամում մեկ օգտատիրոջ համար) |
-| POST | `/api/listings` | Ստեղծել 🔒 |
-| PUT | `/api/listings/:id` | Խմբագրել 🔒 (միայն տերը) |
-| PATCH | `/api/listings/:id/status` | Փակել / նորից ակտիվացնել 🔒 (միայն տերը) |
-| DELETE | `/api/listings/:id` | Ջնջել 🔒 (միայն տերը) |
-| GET | `/api/my/listings` | Իմ հայտարարությունները 🔒 |
-| POST | `/api/listings/:id/comments` | Մեկնաբանել 🔒 |
-| DELETE | `/api/comments/:id` | Ջնջել մեկնաբանությունը 🔒 (հեղինակը կամ հայտարարության տերը) |
-| POST | `/api/reports` | Բողոքել հայտարարության կամ օգտատիրոջ մասին 🔒 |
-| GET | `/api/admin/reports` | Բաց բողոքներ՝ խմբավորված ըստ թիրախի 🛡️ |
-| GET | `/api/admin/moderated` | Թաքցված հայտարարություններ և արգելափակված օգտատերեր 🛡️ |
-| POST | `/api/admin/listings/:id/hide` | Թաքցնել հայտարարությունը 🛡️ |
-| POST | `/api/admin/listings/:id/restore` | Վերականգնել հայտարարությունը 🛡️ |
-| POST | `/api/admin/users/:id/ban` | Արգելափակել օգտատիրոջը 🛡️ |
-| POST | `/api/admin/users/:id/unban` | Ապաարգելափակել 🛡️ |
-| POST | `/api/admin/reports/dismiss` | Մերժել թիրախի բաց բողոքները 🛡️ |
+| Մեթոդ  | Ուղի                                             | Նկարագրություն                                                                                                      |
+| ------ | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/register`                                  | Գրանցում                                                                                                            |
+| POST   | `/api/login`                                     | Մուտք                                                                                                               |
+| POST   | `/api/forgot-password`                           | Գաղտնաբառի վերականգնման հղում email-ով                                                                              |
+| POST   | `/api/reset-password`                            | Նոր գաղտնաբառ (հղման token-ով)                                                                                      |
+| GET    | `/api/me`                                        | Իմ տվյալները 🔒                                                                                                     |
+| PUT    | `/api/me`                                        | Խմբագրել պրոֆիլը 🔒                                                                                                 |
+| GET    | `/api/users/:id`                                 | Հանրային պրոֆիլ + ակտիվ հայտարարություններ (առանց հեռախոսի)                                                         |
+| GET    | `/api/listings?q=&type=&category=&region=&page=` | Ցուցակ + որոնում (առանց հեռախոսի)                                                                                   |
+| GET    | `/api/listings/:id`                              | Հայտարարություն + մեկնաբանություններ (առանց հեռախոսի)                                                               |
+| GET    | `/api/listings/:id/phone`                        | Հեռախոսահամարը 🔒 (միայն երևացող հայտարարության համար, տերը և admin-ը՝ միշտ; 30 հարցում ժամում մեկ օգտատիրոջ համար) |
+| POST   | `/api/listings`                                  | Ստեղծել 🔒                                                                                                          |
+| PUT    | `/api/listings/:id`                              | Խմբագրել 🔒 (միայն տերը)                                                                                            |
+| PATCH  | `/api/listings/:id/status`                       | Փակել / նորից ակտիվացնել 🔒 (միայն տերը)                                                                            |
+| DELETE | `/api/listings/:id`                              | Ջնջել 🔒 (միայն տերը)                                                                                               |
+| GET    | `/api/my/listings`                               | Իմ հայտարարությունները 🔒                                                                                           |
+| POST   | `/api/listings/:id/comments`                     | Մեկնաբանել 🔒                                                                                                       |
+| DELETE | `/api/comments/:id`                              | Ջնջել մեկնաբանությունը 🔒 (հեղինակը կամ հայտարարության տերը)                                                        |
+| POST   | `/api/reports`                                   | Բողոքել հայտարարության կամ օգտատիրոջ մասին 🔒                                                                       |
+| GET    | `/api/admin/reports`                             | Բաց բողոքներ՝ խմբավորված ըստ թիրախի 🛡️                                                                              |
+| GET    | `/api/admin/moderated`                           | Թաքցված հայտարարություններ և արգելափակված օգտատերեր 🛡️                                                              |
+| POST   | `/api/admin/listings/:id/hide`                   | Թաքցնել հայտարարությունը 🛡️                                                                                         |
+| POST   | `/api/admin/listings/:id/restore`                | Վերականգնել հայտարարությունը 🛡️                                                                                     |
+| POST   | `/api/admin/users/:id/ban`                       | Արգելափակել օգտատիրոջը 🛡️                                                                                           |
+| POST   | `/api/admin/users/:id/unban`                     | Ապաարգելափակել 🛡️                                                                                                   |
+| POST   | `/api/admin/reports/dismiss`                     | Մերժել թիրախի բաց բողոքները 🛡️                                                                                      |
 
 🔒 — պետք է մուտք գործած լինել, 🛡️ — միայն ադմինի համար

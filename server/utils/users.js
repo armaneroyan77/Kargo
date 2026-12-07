@@ -2,8 +2,7 @@ const jwt = require('jsonwebtoken');
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
-const signToken = (user) =>
-  jwt.sign({ id: user._id.toString(), name: user.name }, JWT_SECRET, { expiresIn: '7d' });
+const signToken = (user) => jwt.sign({ id: user._id.toString(), name: user.name }, JWT_SECRET, { expiresIn: '7d' });
 // Օգտատիրոջ սեփական տվյալները (ներառյալ email և հեռախոս)
 const publicUser = (user) => ({
   id: user._id.toString(),

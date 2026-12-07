@@ -3,8 +3,17 @@ import { getLang, translate } from './i18n.jsx';
 export const CATEGORY_KEYS = ['labor', 'pets', 'driver', 'moving', 'other'];
 export const TYPE_KEYS = ['need', 'offer'];
 export const REGION_KEYS = [
-  'yerevan', 'aragatsotn', 'ararat', 'armavir', 'gegharkunik', 'kotayk',
-  'lori', 'shirak', 'syunik', 'tavush', 'vayots_dzor',
+  'yerevan',
+  'aragatsotn',
+  'ararat',
+  'armavir',
+  'gegharkunik',
+  'kotayk',
+  'lori',
+  'shirak',
+  'syunik',
+  'tavush',
+  'vayots_dzor',
 ];
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -47,4 +56,10 @@ export const CATEGORY_ICONS = {
 };
 
 export const initials = (name = '') =>
-  name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase() || '?';

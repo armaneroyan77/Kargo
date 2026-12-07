@@ -33,16 +33,24 @@ export default function ForgotPassword() {
           <h2>{t('forgot.title')}</h2>
           <p>{t('forgot.sub')}</p>
         </div>
-        {error && <div className="alert" role="alert">{error}</div>}
+        {error && (
+          <div className="alert" role="alert">
+            {error}
+          </div>
+        )}
         {sent ? (
-          <div className="notice" role="status">{t('forgot.sent')}</div>
+          <div className="notice" role="status">
+            {t('forgot.sent')}
+          </div>
         ) : (
           <>
             <label>
               Email
               <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </label>
-            <button className="btn btn-primary btn-block" disabled={busy}>{busy ? '...' : t('forgot.submit')}</button>
+            <button className="btn btn-primary btn-block" disabled={busy}>
+              {busy ? '...' : t('forgot.submit')}
+            </button>
           </>
         )}
         <p className="muted small form-foot">

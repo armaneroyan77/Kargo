@@ -34,9 +34,13 @@ export default function ListingCard({ listing, index = 0, showStatus = false }) 
       {listing.description && <p className="card-desc">{listing.description}</p>}
       {showStatus && <StatusBadge listing={listing} />}
       <div className="card-bottom">
-        <span className="card-price">{formatPrice(listing.price)}</span>
+        <span className="card-price">{formatPrice(listing)}</span>
         <span className="card-meta">
-          {where && <span className="card-place" title={where}>📍 {where}</span>}
+          {where && (
+            <span className="card-place" title={where}>
+              📍 {where}
+            </span>
+          )}
           <span className="card-date">{formatDate(listing.createdAt)}</span>
         </span>
       </div>

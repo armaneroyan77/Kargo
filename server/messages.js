@@ -7,7 +7,10 @@ const MESSAGES = {
     chooseCategory: 'Ընտրեք կատեգորիան',
     titleTooShort: 'Վերնագիրը պետք է լինի առնվազն 3 նիշ',
     phoneRequired: 'Նշեք հեռախոսահամարը',
+    choosePriceType: 'Ընտրեք գնի տեսակը',
+    priceRequired: 'Նշեք գինը',
     invalidPrice: 'Գինը սխալ է',
+    invalidPriceUnit: 'Ընտրեք գնի միավորը',
     priceTooHigh: 'Գինը չի կարող գերազանցել 10 000 000 ֏',
     titleTooLong: 'Վերնագիրը չափազանց երկար է (առավելագույնը 120 նիշ)',
     descriptionTooLong: 'Նկարագրությունը չափազանց երկար է (առավելագույնը 2000 նիշ)',
@@ -47,7 +50,8 @@ const MESSAGES = {
     invalidEmail: 'Email-ը սխալ է',
     nameTooLong: 'Անունը չափազանց երկար է (առավելագույնը 60 նիշ)',
     resetEmailSubject: 'Kargo — գաղտնաբառի վերականգնում',
-    resetEmailText: 'Բարև, {name}։\n\nԳաղտնաբառը փոխելու համար բացեք այս հղումը (գործում է 1 ժամ).\n{link}\n\nԵթե դուք չեք խնդրել, պարզապես անտեսեք այս նամակը։',
+    resetEmailText:
+      'Բարև, {name}։\n\nԳաղտնաբառը փոխելու համար բացեք այս հղումը (գործում է 1 ժամ).\n{link}\n\nԵթե դուք չեք խնդրել, պարզապես անտեսեք այս նամակը։',
   },
   en: {
     loginRequired: 'Please log in',
@@ -56,7 +60,10 @@ const MESSAGES = {
     chooseCategory: 'Choose a category',
     titleTooShort: 'The title must be at least 3 characters',
     phoneRequired: 'Enter a phone number',
+    choosePriceType: 'Choose the price type',
+    priceRequired: 'Enter the price',
     invalidPrice: 'Invalid price',
+    invalidPriceUnit: 'Choose the price unit',
     priceTooHigh: 'The price cannot exceed 10,000,000 ֏',
     titleTooLong: 'The title is too long (maximum 120 characters)',
     descriptionTooLong: 'The description is too long (maximum 2000 characters)',
@@ -96,7 +103,8 @@ const MESSAGES = {
     invalidEmail: 'Invalid email address',
     nameTooLong: 'The name is too long (maximum 60 characters)',
     resetEmailSubject: 'Kargo — password reset',
-    resetEmailText: 'Hi {name},\n\nOpen this link to set a new password (valid for 1 hour):\n{link}\n\nIf you did not request this, just ignore this email.',
+    resetEmailText:
+      'Hi {name},\n\nOpen this link to set a new password (valid for 1 hour):\n{link}\n\nIf you did not request this, just ignore this email.',
   },
   ru: {
     loginRequired: 'Пожалуйста, войдите',
@@ -105,7 +113,10 @@ const MESSAGES = {
     chooseCategory: 'Выберите категорию',
     titleTooShort: 'Заголовок должен быть не короче 3 символов',
     phoneRequired: 'Укажите номер телефона',
+    choosePriceType: 'Выберите тип цены',
+    priceRequired: 'Укажите цену',
     invalidPrice: 'Неверная цена',
+    invalidPriceUnit: 'Выберите единицу цены',
     priceTooHigh: 'Цена не может превышать 10 000 000 ֏',
     titleTooLong: 'Заголовок слишком длинный (максимум 120 символов)',
     descriptionTooLong: 'Описание слишком длинное (максимум 2000 символов)',
@@ -145,7 +156,8 @@ const MESSAGES = {
     invalidEmail: 'Неверный email',
     nameTooLong: 'Имя слишком длинное (максимум 60 символов)',
     resetEmailSubject: 'Kargo — восстановление пароля',
-    resetEmailText: 'Здравствуйте, {name}!\n\nЧтобы задать новый пароль, откройте ссылку (действует 1 час):\n{link}\n\nЕсли вы этого не запрашивали, просто проигнорируйте письмо.',
+    resetEmailText:
+      'Здравствуйте, {name}!\n\nЧтобы задать новый пароль, откройте ссылку (действует 1 час):\n{link}\n\nЕсли вы этого не запрашивали, просто проигнорируйте письмо.',
   },
 };
 
@@ -168,4 +180,4 @@ function i18n(req, res, next) {
   next();
 }
 
-module.exports = { i18n };
+module.exports = { i18n, MESSAGES };

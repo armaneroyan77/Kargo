@@ -35,44 +35,64 @@ export default function Register() {
 
   return (
     <AuthLayout title={t('register.sideTitle')} subtitle={t('register.sideSub')}>
-    <form className="form" onSubmit={submit}>
-      <div className="form-head">
-        <div className="icon-badge">✨</div>
-        <h2>{t('register.title')}</h2>
-        <p>{t('register.sub')}</p>
-      </div>
-      {error && <div className="alert" role="alert">{error}</div>}
-      <label>
-        {t('register.name')}
-        <input required maxLength={60} autoComplete="name" value={form.name} onChange={set('name')} />
-      </label>
-      <label>
-        Email
-        <input type="email" autoComplete="email" required value={form.email} onChange={set('email')} />
-      </label>
-      <div className="row">
+      <form className="form" onSubmit={submit}>
+        <div className="form-head">
+          <div className="icon-badge">✨</div>
+          <h2>{t('register.title')}</h2>
+          <p>{t('register.sub')}</p>
+        </div>
+        {error && (
+          <div className="alert" role="alert">
+            {error}
+          </div>
+        )}
         <label>
-          {t('register.phone')}
-          <PhoneInput required value={form.phone} onChange={set('phone')} />
+          {t('register.name')}
+          <input required maxLength={60} autoComplete="name" value={form.name} onChange={set('name')} />
         </label>
         <label>
-          {t('region.label')}
-          <RegionSelect required value={form.region} onChange={set('region')} />
+          Email
+          <input type="email" autoComplete="email" required value={form.email} onChange={set('email')} />
         </label>
-      </div>
-      <label>
-        {t('register.password')}
-        <input type="password" autoComplete="new-password" required minLength={6} value={form.password} onChange={set('password')} />
-      </label>
-      <label>
-        {t('reset.confirm')}
-        <input type="password" autoComplete="new-password" required minLength={6} value={form.confirm} onChange={set('confirm')} />
-      </label>
-      <button className="btn btn-primary btn-block" disabled={busy}>{busy ? '...' : t('register.submit')}</button>
-      <p className="muted small form-foot">
-        {t('register.haveAccount')} <Link to="/login">{t('register.login')}</Link>
-      </p>
-    </form>
+        <div className="row">
+          <label>
+            {t('register.phone')}
+            <PhoneInput required value={form.phone} onChange={set('phone')} />
+          </label>
+          <label>
+            {t('region.label')}
+            <RegionSelect required value={form.region} onChange={set('region')} />
+          </label>
+        </div>
+        <label>
+          {t('register.password')}
+          <input
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={6}
+            value={form.password}
+            onChange={set('password')}
+          />
+        </label>
+        <label>
+          {t('reset.confirm')}
+          <input
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={6}
+            value={form.confirm}
+            onChange={set('confirm')}
+          />
+        </label>
+        <button className="btn btn-primary btn-block" disabled={busy}>
+          {busy ? '...' : t('register.submit')}
+        </button>
+        <p className="muted small form-foot">
+          {t('register.haveAccount')} <Link to="/login">{t('register.login')}</Link>
+        </p>
+      </form>
     </AuthLayout>
   );
 }

@@ -19,10 +19,17 @@ export default function UserProfile() {
   useEffect(() => {
     setData(null);
     setError('');
-    api(`/users/${id}`).then(setData).catch((e) => setError(e.message));
+    api(`/users/${id}`)
+      .then(setData)
+      .catch((e) => setError(e.message));
   }, [id]);
 
-  if (error) return <div className="alert" role="alert">{error}</div>;
+  if (error)
+    return (
+      <div className="alert" role="alert">
+        {error}
+      </div>
+    );
   if (!data) return <p className="muted">{t('detail.loading')}</p>;
 
   const { user, listings } = data;
@@ -51,7 +58,9 @@ export default function UserProfile() {
               <span className="profile-row-label">{t('user.skills')}</span>
               <div className="tag-list">
                 {user.skills.map((k) => (
-                  <span key={k} className="tag">{CATEGORY_ICONS[k]} {t(`cat.${k}`)}</span>
+                  <span key={k} className="tag">
+                    {CATEGORY_ICONS[k]} {t(`cat.${k}`)}
+                  </span>
                 ))}
               </div>
             </div>
@@ -61,7 +70,9 @@ export default function UserProfile() {
               <span className="profile-row-label">{t('user.contactVia')}</span>
               <div className="tag-list">
                 {user.contactMethods.map((m) => (
-                  <span key={m} className="tag">{CONTACT_ICONS[m]} {t(`contact.${m}`)}</span>
+                  <span key={m} className="tag">
+                    {CONTACT_ICONS[m]} {t(`contact.${m}`)}
+                  </span>
                 ))}
               </div>
             </div>

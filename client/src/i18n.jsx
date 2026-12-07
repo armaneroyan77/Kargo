@@ -18,6 +18,11 @@ const dict = {
     'type.need': 'Պետք է',
     'type.offer': 'Առաջարկում եմ',
     'price.negotiable': 'Պայմանագրային',
+    'price.free': 'Անվճար',
+    'price.from': 'սկսած {price}',
+    'price.unit.hour': '/ ժամ',
+    'price.unit.day': '/ օր',
+    'price.unit.month': '/ ամիս',
     'error.generic': 'Ինչ-որ բան սխալ գնաց',
 
     'nav.skip': 'Անցնել բովանդակությանը',
@@ -77,6 +82,7 @@ const dict = {
     'detail.loginToCommentRest': ', որ մեկնաբանեք։',
     'detail.commentsClosed': 'Հայտարարությունը փակված է կամ ժամկետանց, նոր մեկնաբանություններ ավելացնել հնարավոր չէ։',
     'detail.price': 'Գին',
+    'detail.budget': 'Բյուջե',
     'detail.call': 'Զանգել',
     'detail.showPhone': 'Ցույց տալ համարը',
     'detail.author': 'Հայտարարության հեղինակ',
@@ -97,7 +103,15 @@ const dict = {
     'form.description': 'Նկարագրություն',
     'form.descriptionPh': 'Մանրամասներ՝ երբ, որտեղ, ինչ պայմաններով...',
     'form.price': 'Գին (֏)',
-    'form.priceHint': 'դատարկ՝ պայմանագրային',
+    'form.budget': 'Բյուջե (֏)',
+    'form.priceType': 'Գնի տեսակ',
+    'form.priceType.fixed': 'Ֆիքսված',
+    'form.priceType.from': 'Սկսած',
+    'form.priceUnit': 'Միավոր',
+    'form.unit.job': 'ամբողջ աշխատանքի համար',
+    'form.unit.hour': 'ժամը',
+    'form.unit.day': 'օրը',
+    'form.unit.month': 'ամիսը',
     'form.city': 'Բնակավայր / թաղամաս',
     'form.cityPh': 'Օր.՝ Արաբկիր',
     'form.phone': 'Հեռախոս',
@@ -270,6 +284,11 @@ const dict = {
     'type.need': 'Looking for',
     'type.offer': 'Offering',
     'price.negotiable': 'Negotiable',
+    'price.free': 'Free',
+    'price.from': 'from {price}',
+    'price.unit.hour': '/ hour',
+    'price.unit.day': '/ day',
+    'price.unit.month': '/ month',
     'error.generic': 'Something went wrong',
 
     'nav.skip': 'Skip to content',
@@ -329,6 +348,7 @@ const dict = {
     'detail.loginToCommentRest': ' to comment.',
     'detail.commentsClosed': 'This listing is closed or expired, new comments are disabled.',
     'detail.price': 'Price',
+    'detail.budget': 'Budget',
     'detail.call': 'Call',
     'detail.showPhone': 'Show number',
     'detail.author': 'Posted by',
@@ -349,7 +369,15 @@ const dict = {
     'form.description': 'Description',
     'form.descriptionPh': 'Details: when, where, on what terms...',
     'form.price': 'Price (֏)',
-    'form.priceHint': 'empty = negotiable',
+    'form.budget': 'Budget (֏)',
+    'form.priceType': 'Price type',
+    'form.priceType.fixed': 'Fixed',
+    'form.priceType.from': 'From',
+    'form.priceUnit': 'Unit',
+    'form.unit.job': 'per job',
+    'form.unit.hour': 'per hour',
+    'form.unit.day': 'per day',
+    'form.unit.month': 'per month',
     'form.city': 'Town / district',
     'form.cityPh': 'E.g. Arabkir',
     'form.phone': 'Phone',
@@ -402,7 +430,7 @@ const dict = {
     'report.submit': 'Send report',
     'report.chooseReason': 'Choose a reason',
     'report.thanksTitle': 'Thank you',
-    'report.thanks': 'Thanks, we\'ll review it.',
+    'report.thanks': "Thanks, we'll review it.",
     'report.close': 'Close',
     'admin.title': 'Moderation',
     'admin.openReports': 'Open reports',
@@ -522,6 +550,11 @@ const dict = {
     'type.need': 'Нужно',
     'type.offer': 'Предлагаю',
     'price.negotiable': 'Договорная',
+    'price.free': 'Бесплатно',
+    'price.from': 'от {price}',
+    'price.unit.hour': '/ час',
+    'price.unit.day': '/ день',
+    'price.unit.month': '/ месяц',
     'error.generic': 'Что-то пошло не так',
 
     'nav.skip': 'Перейти к содержимому',
@@ -581,6 +614,7 @@ const dict = {
     'detail.loginToCommentRest': ', чтобы комментировать.',
     'detail.commentsClosed': 'Объявление закрыто или истекло, новые комментарии недоступны.',
     'detail.price': 'Цена',
+    'detail.budget': 'Бюджет',
     'detail.call': 'Позвонить',
     'detail.showPhone': 'Показать номер',
     'detail.author': 'Автор объявления',
@@ -601,7 +635,15 @@ const dict = {
     'form.description': 'Описание',
     'form.descriptionPh': 'Подробности: когда, где, на каких условиях...',
     'form.price': 'Цена (֏)',
-    'form.priceHint': 'пусто = договорная',
+    'form.budget': 'Бюджет (֏)',
+    'form.priceType': 'Тип цены',
+    'form.priceType.fixed': 'Фиксированная',
+    'form.priceType.from': 'От',
+    'form.priceUnit': 'Единица',
+    'form.unit.job': 'за всю работу',
+    'form.unit.hour': 'в час',
+    'form.unit.day': 'в день',
+    'form.unit.month': 'в месяц',
     'form.city': 'Населённый пункт / район',
     'form.cityPh': 'Напр.: Арабкир',
     'form.phone': 'Телефон',
@@ -797,16 +839,25 @@ export function I18nProvider({ children }) {
     locale,
     setLang,
     t,
-    formatPrice: (p) =>
-      p == null ? t('price.negotiable') : new Intl.NumberFormat(locale).format(p) + ' ֏',
+    // «25 000 ֏», «2 500 ֏ / ժամ», «սկսած 8 000 ֏», «Պայմանագրային», «Անվճար»
+    formatPrice: ({ priceType, price, priceUnit }) => {
+      // հին հայտարարություններ (մինչև միգրացիան)՝ թիվը ֆիքսված գին է, null-ը՝ պայմանագրային, 0-ն՝ անվճար
+      const type = priceType || (price == null ? 'negotiable' : price === 0 ? 'free' : 'fixed');
+      if (type === 'free') return t('price.free');
+      if (type === 'negotiable' || price == null) return t('price.negotiable');
+      let text = new Intl.NumberFormat(locale).format(price) + ' ֏';
+      if (type === 'from') text = t('price.from', { price: text });
+      // job՝ առանց վերջածանցի
+      if (priceUnit && priceUnit !== 'job') text += ' ' + t(`price.unit.${priceUnit}`);
+      return text;
+    },
     // «Արաբկիր, Երևան», իսկ եթե բնակավայրը արդեն պարունակում է մարզի անունը՝ միայն այն
     place: ({ region, city }) => {
       const r = region ? t(`region.${region}`) : '';
       if (!city) return r;
       return !r || city.toLowerCase().includes(r.toLowerCase()) ? city : `${city}, ${r}`;
     },
-    formatDate: (d) =>
-      new Date(d).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' }),
+    formatDate: (d) => new Date(d).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' }),
   };
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

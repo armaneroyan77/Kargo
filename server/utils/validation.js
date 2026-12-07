@@ -1,4 +1,4 @@
-const { CATEGORIES, TYPES, CONTACT_METHODS, REGIONS, LIMITS } = require('../models');
+const { CATEGORIES, TYPES, CONTACT_METHODS, REGIONS, LIMITS, PRICE_TYPES, PRICE_UNITS } = require('../models');
 const { guessRegion } = require('../search');
 
 // տեքստային դաշտ. ոչ string արժեքը (թիվ, օբյեկտ, զանգված) դառնում է դատարկ տող
@@ -52,7 +52,7 @@ function validateProfile(body) {
   return { data };
 }
 
-// Գինը. դատարկ՝ պայմանագրային (undefined), թիվ կամ թվային տող՝ Number, այլ տիպ՝ NaN
+// Գինը. դատարկ՝ undefined, թիվ կամ թվային տող՝ Number, այլ տիպ՝ NaN
 function parsePrice(value) {
   if (value == null || (typeof value === 'string' && !value.trim())) return undefined;
   if (typeof value !== 'number' && typeof value !== 'string') return NaN;
@@ -68,7 +68,8 @@ function validateListing(body) {
     description: str(body.description),
     city: str(body.city).slice(0, LIMITS.city),
     phone: str(body.phone),
-    price: parsePrice(body.price),
+    // հին client-ները priceType չեն ուղարկում՝ համարում ենք պայմանագրային
+    priceType: body.priceType ?? 'negotiable',
   };
   if (!TYPES.includes(data.type)) return { error: 'chooseType' };
   if (!CATEGORIES.includes(data.category)) return { error: 'chooseCategory' };
@@ -80,11 +81,19 @@ function validateListing(body) {
   if (!data.phone) return { error: 'phoneRequired' };
   data.phone = normalizePhone(data.phone);
   if (!data.phone) return { error: 'invalidPhone' };
-  if (data.price !== undefined) {
-    // ամբողջ, վերջավոր, ոչ բացասական թիվ («1e400»-ը Infinity է, 0.5-ը ամբողջ չէ)
-    if (!Number.isFinite(data.price) || !Number.isInteger(data.price) || data.price < 0)
-      return { error: 'invalidPrice' };
+  if (!PRICE_TYPES.includes(data.priceType)) return { error: 'choosePriceType' };
+  if (data.priceType === 'fixed' || data.priceType === 'from') {
+    data.price = parsePrice(body.price);
+    if (data.price === undefined) return { error: 'priceRequired' };
+    // ամբողջ, վերջավոր, դրական թիվ («1e400»-ը Infinity է, 0.5-ը ամբողջ չէ, 0-ի համար կա «անվճար»)
+    if (!Number.isFinite(data.price) || !Number.isInteger(data.price) || data.price < 1) return { error: 'invalidPrice' };
     if (data.price > MAX_PRICE) return { error: 'priceTooHigh' };
+    data.priceUnit = body.priceUnit || 'job'; // չնշված միավորը՝ ամբողջ աշխատանքի համար
+    if (!PRICE_UNITS.includes(data.priceUnit)) return { error: 'invalidPriceUnit' };
+  } else {
+    // պայմանագրային/անվճար. client-ի ուղարկած գինը (օր.՝ ձևում մնացած հին արժեքը) անտեսում ենք
+    data.price = undefined;
+    data.priceUnit = undefined;
   }
   return { data };
 }

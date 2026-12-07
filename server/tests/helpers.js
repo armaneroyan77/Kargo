@@ -50,7 +50,9 @@ export const validListing = (overrides = {}) => ({
   region: 'yerevan',
   city: 'Երևան',
   phone: '+374 91 123456',
+  priceType: 'fixed',
   price: 5000,
+  priceUnit: 'job',
   ...overrides,
 });
 

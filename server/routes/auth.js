@@ -22,14 +22,17 @@ router.post(
     const { password } = req.body;
     if (!str(req.body.name) || !email || typeof password !== 'string' || !password)
       return res.status(400).json({ error: req.t('fillAllFields') });
-    if (email.length > MAX_EMAIL_LENGTH || !EMAIL_RE.test(email))
-      return res.status(400).json({ error: req.t('invalidEmail') });
+    if (email.length > MAX_EMAIL_LENGTH || !EMAIL_RE.test(email)) return res.status(400).json({ error: req.t('invalidEmail') });
     const passwordErr = passwordError(password);
     if (passwordErr) return res.status(400).json({ error: req.t(passwordErr) });
-    const { data, error } = validateProfile({ name: req.body.name, phone: req.body.phone, region: req.body.region, city: req.body.city });
+    const { data, error } = validateProfile({
+      name: req.body.name,
+      phone: req.body.phone,
+      region: req.body.region,
+      city: req.body.city,
+    });
     if (error) return res.status(400).json({ error: req.t(error) });
-    if (await User.exists({ email }))
-      return res.status(409).json({ error: req.t('emailTaken') });
+    if (await User.exists({ email })) return res.status(409).json({ error: req.t('emailTaken') });
     let user;
     try {
       user = await User.create({ ...data, email, passwordHash: await bcrypt.hash(password, 10) });
@@ -92,9 +95,7 @@ router.post(
     const { password } = req.body;
     const passwordErr = passwordError(password);
     if (passwordErr) return res.status(400).json({ error: req.t(passwordErr) });
-    const user = token
-      ? await User.findOne({ resetTokenHash: hashToken(token), resetTokenExpires: { $gt: new Date() } })
-      : null;
+    const user = token ? await User.findOne({ resetTokenHash: hashToken(token), resetTokenExpires: { $gt: new Date() } }) : null;
     if (!user) return res.status(400).json({ error: req.t('resetInvalid') });
     if (user.isBanned) return res.status(403).json({ error: bannedMessage(req), banned: true });
     user.passwordHash = await bcrypt.hash(password, 10);

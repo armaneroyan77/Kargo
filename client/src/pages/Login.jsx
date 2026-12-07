@@ -33,27 +33,47 @@ export default function Login() {
 
   return (
     <AuthLayout title={t('login.sideTitle')} subtitle={t('login.sideSub')}>
-    <form className="form" onSubmit={submit}>
-      <div className="form-head">
-        <div className="icon-badge">👋</div>
-        <h2>{t('login.title')}</h2>
-        <p>{t('login.sub')}</p>
-      </div>
-      {error && <div className="alert" role="alert">{error}</div>}
-      <label>
-        Email
-        <input type="email" autoComplete="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-      </label>
-      <label>
-        {t('login.password')}
-        <input type="password" autoComplete="current-password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-      </label>
-      <Link to="/forgot-password" className="forgot-link">{t('login.forgot')}</Link>
-      <button className="btn btn-primary btn-block" disabled={busy}>{busy ? '...' : t('login.submit')}</button>
-      <p className="muted small form-foot">
-        {t('login.noAccount')} <Link to="/register">{t('login.register')}</Link>
-      </p>
-    </form>
+      <form className="form" onSubmit={submit}>
+        <div className="form-head">
+          <div className="icon-badge">👋</div>
+          <h2>{t('login.title')}</h2>
+          <p>{t('login.sub')}</p>
+        </div>
+        {error && (
+          <div className="alert" role="alert">
+            {error}
+          </div>
+        )}
+        <label>
+          Email
+          <input
+            type="email"
+            autoComplete="email"
+            required
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+          />
+        </label>
+        <label>
+          {t('login.password')}
+          <input
+            type="password"
+            autoComplete="current-password"
+            required
+            value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+          />
+        </label>
+        <Link to="/forgot-password" className="forgot-link">
+          {t('login.forgot')}
+        </Link>
+        <button className="btn btn-primary btn-block" disabled={busy}>
+          {busy ? '...' : t('login.submit')}
+        </button>
+        <p className="muted small form-foot">
+          {t('login.noAccount')} <Link to="/register">{t('login.register')}</Link>
+        </p>
+      </form>
     </AuthLayout>
   );
 }

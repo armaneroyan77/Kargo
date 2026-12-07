@@ -10,7 +10,9 @@ export default function MyListings() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    api('/my/listings').then(setItems).catch((e) => setError(e.message));
+    api('/my/listings')
+      .then(setItems)
+      .catch((e) => setError(e.message));
   }, []);
 
   if (error) return <div className="alert">{error}</div>;
@@ -22,19 +24,25 @@ export default function MyListings() {
           <h1>{t('my.title')}</h1>
           {items && <span className="muted">{t('my.count', { n: items.length })}</span>}
         </div>
-        <Link to="/new" className="btn btn-primary">{t('my.new')}</Link>
+        <Link to="/new" className="btn btn-primary">
+          {t('my.new')}
+        </Link>
       </div>
 
       {!items ? (
         <div className="grid">
-          {Array.from({ length: 3 }, (_, i) => <CardSkeleton key={i} />)}
+          {Array.from({ length: 3 }, (_, i) => (
+            <CardSkeleton key={i} />
+          ))}
         </div>
       ) : items.length === 0 ? (
         <div className="empty">
           <span className="big">📭</span>
           <strong>{t('my.emptyTitle')}</strong>
           <p>{t('my.emptyText')}</p>
-          <Link to="/new" className="btn btn-primary">{t('my.addFirst')}</Link>
+          <Link to="/new" className="btn btn-primary">
+            {t('my.addFirst')}
+          </Link>
         </div>
       ) : (
         <div className="grid">

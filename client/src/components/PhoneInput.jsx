@@ -18,16 +18,16 @@ const toFull = (d) => (d ? `+374 ${formatNational(d)}` : '');
 // ուստի պարզապես հանում ենք նախածանցը։ Այլ տեսքի արժեքը (օր.՝ հին համար բազայից)
 // մշակում ենք nationalDigits-ով
 const valueDigits = (value = '') =>
-  String(value).startsWith('+374 ')
-    ? String(value).slice(5).replace(/\D/g, '').slice(0, 8)
-    : nationalDigits(value);
+  String(value).startsWith('+374 ') ? String(value).slice(5).replace(/\D/g, '').slice(0, 8) : nationalDigits(value);
 
 export default function PhoneInput({ value, onChange, ...rest }) {
   const emit = (d) => onChange({ target: { value: toFull(d) } });
 
   return (
     <div className="phone-input">
-      <span className="phone-prefix" aria-hidden>+374</span>
+      <span className="phone-prefix" aria-hidden>
+        +374
+      </span>
       <input
         type="tel"
         inputMode="numeric"
