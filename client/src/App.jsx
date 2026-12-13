@@ -2,6 +2,7 @@ import { Link, Navigate, NavLink, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
 import { useI18n } from './i18n.jsx';
 import LangSwitcher from './components/LangSwitcher.jsx';
+import ThemeToggle from './components/ThemeToggle.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
@@ -50,6 +51,7 @@ export default function App() {
         <div className="container header-inner">
           <Logo />
           <nav className="nav" aria-label={t('nav.main')}>
+            <ThemeToggle />
             <LangSwitcher />
             {user ? (
               // նոր հայտարարություն ավելացնում են «Իմ հայտարարությունները» էջից (menu-ից)

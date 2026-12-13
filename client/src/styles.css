@@ -25,24 +25,26 @@
   --grad: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #14120f;
-    --bg-soft: #1c1915;
-    --card: #1f1c18;
-    --text: #f3eee7;
-    --muted: #a39a8e;
-    --border: #2f2a24;
-    --primary-soft: #3a2414;
-    --need: #7b93ff;
-    --need-soft: #1d2340;
-    --offer: #3ccf7f;
-    --offer-soft: #13301f;
-    --danger-soft: #3a1717;
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
-    --shadow: 0 10px 30px -12px rgba(0, 0, 0, .6);
-    --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, .7);
-  }
+:root { color-scheme: light; }
+
+/* մուգ ռեժիմ՝ data-theme-ը դրվում է index.html-ի script-ով և ThemeToggle-ով */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #14120f;
+  --bg-soft: #1c1915;
+  --card: #1f1c18;
+  --text: #f3eee7;
+  --muted: #a39a8e;
+  --border: #2f2a24;
+  --primary-soft: #3a2414;
+  --need: #7b93ff;
+  --need-soft: #1d2340;
+  --offer: #3ccf7f;
+  --offer-soft: #13301f;
+  --danger-soft: #3a1717;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, .6);
+  --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, .7);
 }
 
 * { box-sizing: border-box; }
@@ -96,6 +98,15 @@ h1, h2, h3 { margin: 0 0 .5rem; line-height: 1.2; letter-spacing: -.01em; }
 }
 .user-pill:hover, .user-pill.open { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); background: var(--bg-soft); }
 .user-pill.open .lang-caret { transform: rotate(180deg); }
+/* թեմայի կոճակ */
+.theme-btn {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0;
+  border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--text);
+  cursor: pointer; transition: border-color .15s, background .15s, transform .25s;
+}
+.theme-btn:hover { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); background: var(--bg-soft); }
+.theme-btn:active { transform: rotate(-20deg) scale(.95); }
+.theme-btn svg { width: 18px; height: 18px; }
 /* օգտատիրոջ menu՝ նույն ոճով, ինչ լեզվի menu-ն */
 .user-menu-root { position: relative; }
 .user-menu {
